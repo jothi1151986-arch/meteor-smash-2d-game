@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>METEOR SMASH — Futuristic 2D Space Shooter</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-stage">
+      <canvas id="game-canvas" width="1200" height="720" aria-label="Meteor Smash Game Canvas"></canvas>
+
+      <!-- Damage / Status Screen Flash -->
+      <div id="screen-flash" aria-hidden="true"></div>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="hud-panel hud-vitals">
+            <div class="vital-row">
+              <span class="vital-label">HULL</span>
+              <div class="bar-track hp-track">
+                <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+                <span id="hud-hp-text" class="bar-text">100 / 100</span>
+              </div>
+            </div>
+            <div class="vital-row">
+              <span class="vital-label">SHIELD</span>
+              <div class="bar-track shield-track">
+                <div id="hud-shield-fill" class="bar-fill shield-fill"></div>
+                <span id="hud-shield-text" class="bar-text">0</span>
+              </div>
+            </div>
+            <div class="vital-meta">
+              <div id="hud-lives" class="lives-display" title="Remaining Lives"></div>
+              <div class="energy-pill" title="Special Energy">
+                <span class="energy-dot"></span>
+                <span id="hud-energy-text">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-panel hud-mission">
+            <div id="hud-level-name" class="mission-title">SECTOR 01 — EARTH ORBIT</div>
+            <div id="hud-objective-text" class="mission-obj">Destroy Meteors: 0 / 20</div>
+            <div class="bar-track obj-track">
+              <div id="hud-obj-fill" class="bar-fill obj-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-panel hud-score">
+            <div class="score-line">
+              <span class="score-label">SCORE</span>
+              <span id="hud-score" class="score-val">0</span>
+            </div>
+            <div class="score-sub">
+              <span id="hud-combo" class="combo-badge">x1</span>
+              <div class="combo-bar-track"><div id="hud-combo-fill" class="combo-bar-fill"></div></div>
+              <span class="coin-pill">⬡ <span id="hud-coins">0</span></span>
+            </div>
+            <button id="btn-hud-pause" class="hud-icon-btn" title="Pause (P / Esc)">❚❚</button>
+          </div>
+        </div>
+
+        <!-- Boss Health HUD -->
+        <div id="boss-hud" class="hidden">
+          <div class="boss-title-row">
+            <span id="boss-name" class="boss-name">GIANT ALIEN DESTROYER</span>
+            <span id="boss-phase" class="boss-phase">PHASE 1</span>
+          </div>
+          <div class="bar-track boss-track">
+            <div id="boss-hp-fill" class="bar-fill boss-fill"></div>
+            <span id="boss-hp-text" class="bar-text">100%</span>
+          </div>
+        </div>
+
+        <!-- Boss Warning Banner -->
+        <div id="boss-warning" class="hidden">
+          <div class="warning-stripe"></div>
+          <div class="warning-content">
+            <div class="warning-alert">⚠ WARNING: MASSIVE HOSTILE DETECTED ⚠</div>
+            <div id="boss-warning-name" class="warning-boss-name">COSMIC THREAT APPROACHING</div>
+          </div>
+          <div class="warning-stripe"></div>
+        </div>
+
+        <!-- Active Power-ups -->
+        <div id="hud-powerups" class="hud-powerups"></div>
+
+        <!-- Bottom Ability Bar & Weapon Indicator -->
+        <div class="hud-bottom">
+          <div class="hud-weapon-badge">
+            <span class="weapon-tag">WEAPON</span>
+            <span id="hud-weapon-name" class="weapon-name">Standard Laser Lv.1</span>
+          </div>
+          <div id="hud-abilities" class="abilities-bar"></div>
+          <div class="hud-ship-badge">
+            <span class="weapon-tag">SHIP</span>
+            <span id="hud-ship-name" class="weapon-name">Nova Striker</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch Controls -->
+      <div id="touch-controls" class="hidden">
+        <div id="touch-joystick-zone" class="touch-joystick-zone">
+          <div id="touch-joystick-base" class="touch-joystick-base">
+            <div id="touch-joystick-stick" class="touch-joystick-stick"></div>
+          </div>
+        </div>
+        <div class="touch-actions">
+          <button id="touch-fire-btn" class="touch-fire-btn">FIRE</button>
+        </div>
+      </div>
+
+      <!-- MAIN MENU -->
+      <section id="screen-menu" class="screen active">
+        <div class="menu-hero">
+          <div class="logo-wrapper">
+            <div class="logo-ring"></div>
+            <h1 class="game-logo" data-text="METEOR SMASH">METEOR SMASH</h1>
+            <p class="game-tagline">GALAXY DEFENSE PROTOCOL • 20-SECTOR CAMPAIGN</p>
+          </div>
+
+          <div class="menu-stats-strip">
+            <div class="stat-chip"><span>⬡ COINS</span><strong id="menu-coins">0</strong></div>
+            <div class="stat-chip"><span>★ BEST SCORE</span><strong id="menu-highscore">0</strong></div>
+            <div class="stat-chip"><span>▲ SHIP</span><strong id="menu-ship">Nova Striker</strong></div>
+            <div class="stat-chip"><span>⚡ WEAPON</span><strong id="menu-weapon">Standard Laser</strong></div>
+          </div>
+
+          <div class="menu-grid">
+            <button id="btn-play-campaign" class="neon-btn primary large">
+              <span class="btn-icon">▶</span>
+              <span>CAMPAIGN (20 LEVELS)</span>
+            </button>
+            <button id="btn-play-survival" class="neon-btn accent">
+              <span class="btn-icon">∞</span>
+              <span>SURVIVAL MODE</span>
+            </button>
+            <button id="btn-play-final" class="neon-btn danger">
+              <span class="btn-icon">☠</span>
+              <span id="btn-final-label">FINAL CHALLENGE</span>
+            </button>
+            <button id="btn-open-hangar" class="neon-btn">
+              <span class="btn-icon">▲</span>
+              <span>SPACESHIP HANGAR</span>
+            </button>
+            <button id="btn-open-weapons" class="neon-btn">
+              <span class="btn-icon">✦</span>
+              <span>WEAPON LAB</span>
+            </button>
+            <button id="btn-open-achievements" class="neon-btn">
+              <span class="btn-icon">★</span>
+              <span>ACHIEVEMENTS &amp; MISSIONS</span>
+            </button>
+            <button id="btn-open-howto" class="neon-btn">
+              <span class="btn-icon">?</span>
+              <span>HOW TO PLAY</span>
+            </button>
+            <button id="btn-open-settings" class="neon-btn">
+              <span class="btn-icon">⚙</span>
+              <span>SETTINGS</span>
+            </button>
+            <button id="btn-open-credits" class="neon-btn">
+              <span class="btn-icon">◈</span>
+              <span>CREDITS</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECT -->
+      <section id="screen-levels" class="screen">
+        <div class="panel-shell wide">
+          <header class="panel-header">
+            <div>
+              <h2>GALAXY CAMPAIGN — SELECT SECTOR</h2>
+              <p class="panel-sub">8 Galaxy Environments • 20 Progressive Missions • 5 Cosmic Bosses</p>
+            </div>
+            <div class="header-actions">
+              <span class="coin-display">⬡ <span class="global-coins">0</span></span>
+              <button class="neon-btn small back-to-menu">← BACK</button>
+            </div>
+          </header>
+          <div id="levels-grid" class="levels-grid"></div>
+        </div>
+      </section>
+
+      <!-- SPACESHIP HANGAR -->
+      <section id="screen-hangar" class="screen">
+        <div class="panel-shell wide">
+          <header class="panel-header">
+            <div>
+              <h2>SPACESHIP GARAGE &amp; UPGRADES</h2>
+              <p class="panel-sub">Unlock, upgrade, and deploy advanced starfighters</p>
+            </div>
+            <div class="header-actions">
+              <span class="coin-display">⬡ <span class="global-coins">0</span></span>
+              <button class="neon-btn small back-to-menu">← BACK</button>
+            </div>
+          </header>
+          <div id="hangar-grid" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- WEAPON LABORATORY -->
+      <section id="screen-weapons" class="screen">
+        <div class="panel-shell wide">
+          <header class="panel-header">
+            <div>
+              <h2>WEAPON LABORATORY</h2>
+              <p class="panel-sub">Research and upgrade devastating sci-fi ordnance</p>
+            </div>
+            <div class="header-actions">
+              <span class="coin-display">⬡ <span class="global-coins">0</span></span>
+              <button class="neon-btn small back-to-menu">← BACK</button>
+            </div>
+          </header>
+          <div id="weapons-grid" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- ACHIEVEMENTS & DAILY MISSIONS -->
+      <section id="screen-achievements" class="screen">
+        <div class="panel-shell wide">
+          <header class="panel-header">
+            <div>
+              <h2>ACHIEVEMENTS &amp; DAILY MISSIONS</h2>
+              <p class="panel-sub">Complete combat milestones and secret challenges for bonus coins</p>
+            </div>
+            <div class="header-actions">
+              <span class="coin-display">⬡ <span class="global-coins">0</span></span>
+              <button class="neon-btn small back-to-menu">← BACK</button>
+            </div>
+          </header>
+          <div class="ach-layout">
+            <div class="ach-column">
+              <h3 class="section-label">DAILY MISSIONS</h3>
+              <div id="missions-list" class="missions-list"></div>
+            </div>
+            <div class="ach-column">
+              <h3 class="section-label">ACHIEVEMENTS (<span id="ach-count">0/0</span>)</h3>
+              <div id="achievements-list" class="achievements-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY -->
+      <section id="screen-howto" class="screen">
+        <div class="panel-shell">
+          <header class="panel-header">
+            <div>
+              <h2>PILOT BRIEFING — HOW TO PLAY</h2>
+              <p class="panel-sub">Master controls, meteor threats, power-ups, and abilities</p>
+            </div>
+            <button class="neon-btn small back-to-menu">← BACK</button>
+          </header>
+          <div class="howto-grid">
+            <div class="info-card">
+              <h3>CONTROLS</h3>
+              <ul>
+                <li><strong>Move:</strong> WASD / Arrow Keys, Mouse Cursor, or Touch Joystick</li>
+                <li><strong>Fire Weapon:</strong> Space / Z / Left Click (or enable Auto-Fire in Settings)</li>
+                <li><strong>Special Abilities:</strong> Keys <code>1</code>–<code>6</code> or click HUD ability icons</li>
+                <li><strong>Pause:</strong> <code>P</code> or <code>Esc</code></li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h3>METEOR VARIETIES &amp; EVOLUTION</h3>
+              <ul>
+                <li><strong>Explosive:</strong> Detonates on destruction, damaging nearby targets</li>
+                <li><strong>Frozen:</strong> Ice shards briefly slow your thrusters on impact</li>
+                <li><strong>Armored:</strong> High resistance — upgrade weapons or use EMP/Quantum</li>
+                <li><strong>Splitting:</strong> Splits into smaller agile fragments when shattered</li>
+                <li><strong>Energy &amp; Evolution:</strong> Drops ability energy; surviving meteors evolve stronger!</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h3>COMBAT TIPS</h3>
+              <ul>
+                <li>Chain rapid kills to build up to a <strong>10x Score Combo</strong>.</li>
+                <li>Collect glowing <strong>Power-ups</strong> (Shield, Rapid Fire, Double Damage, Magnet, Slow-Mo, Beam).</li>
+                <li>Spend Coins in the <strong>Weapon Lab</strong> and <strong>Spaceship Hangar</strong> before Boss sectors (4, 8, 12, 16, 20).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="screen-settings" class="screen">
+        <div class="panel-shell">
+          <header class="panel-header">
+            <div>
+              <h2>SYSTEM SETTINGS</h2>
+              <p class="panel-sub">Audio, visual effects, and flight controls</p>
+            </div>
+            <button class="neon-btn small back-to-menu">← BACK</button>
+          </header>
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="set-master-vol">Master Volume</label>
+              <input id="set-master-vol" type="range" min="0" max="100" value="80" />
+              <span id="val-master-vol">80%</span>
+            </div>
+            <div class="setting-row">
+              <label for="set-sfx-vol">Sound Effects Volume</label>
+              <input id="set-sfx-vol" type="range" min="0" max="100" value="85" />
+              <span id="val-sfx-vol">85%</span>
+            </div>
+            <div class="setting-row">
+              <label for="set-music-vol">Music Volume</label>
+              <input id="set-music-vol" type="range" min="0" max="100" value="55" />
+              <span id="val-music-vol">55%</span>
+            </div>
+            <div class="setting-row">
+              <label for="set-graphics">Graphics Quality</label>
+              <select id="set-graphics">
+                <option value="high">High (Full Glow &amp; Particles)</option>
+                <option value="medium">Medium (Balanced)</option>
+                <option value="low">Low (Performance Mode)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="set-controls">Control Mode</label>
+              <select id="set-controls">
+                <option value="hybrid">Hybrid (Keyboard + Mouse)</option>
+                <option value="keyboard">Keyboard Only</option>
+                <option value="touch">On-Screen Touch Controls</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="set-autofire">Auto-Fire Primary Weapon</label>
+              <input id="set-autofire" type="checkbox" />
+            </div>
+            <div class="setting-row">
+              <label for="set-shake">Screen Shake</label>
+              <input id="set-shake" type="checkbox" checked />
+            </div>
+            <div class="setting-danger-zone">
+              <button id="btn-reset-save" class="neon-btn danger small">RESET ALL PROGRESS</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CREDITS -->
+      <section id="screen-credits" class="screen">
+        <div class="panel-shell">
+          <header class="panel-header">
+            <div>
+              <h2>CREDITS</h2>
+              <p class="panel-sub">METEOR SMASH — Galaxy Defense Protocol</p>
+            </div>
+            <button class="neon-btn small back-to-menu">← BACK</button>
+          </header>
+          <div class="credits-box">
+            <h3>METEOR SMASH</h3>
+            <p>Built across 20 structured development phases using pure HTML5 Canvas, CSS3, ES6+ JavaScript, LocalStorage, and procedural Web Audio API synthesis.</p>
+            <div class="credits-grid">
+              <div><strong>Engine &amp; Physics:</strong> Custom 60 FPS Delta-Time Loop</div>
+              <div><strong>Graphics:</strong> Procedural Neon Vector &amp; Particle Engine</div>
+              <div><strong>Audio:</strong> Real-Time Web Audio API Space Synthesizer</div>
+              <div><strong>Content:</strong> 20 Levels • 8 Environments • 8 Weapons • 6 Ships • 5 Bosses</div>
+            </div>
+            <p class="credits-footer">Thank you for defending the galaxy, Commander!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE MODAL -->
+      <section id="screen-pause" class="screen modal">
+        <div class="modal-card">
+          <h2>GAME PAUSED</h2>
+          <p id="pause-sector-info" class="modal-sub">Sector 1 — Earth Orbit</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="neon-btn primary">RESUME MISSION</button>
+            <button id="btn-restart-pause" class="neon-btn">RESTART LEVEL</button>
+            <button id="btn-pause-settings" class="neon-btn">SETTINGS</button>
+            <button id="btn-quit-menu" class="neon-btn danger">EXIT TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY MODAL -->
+      <section id="screen-victory" class="screen modal">
+        <div class="modal-card victory">
+          <div class="modal-badge">SECTOR SECURED</div>
+          <h2 id="victory-title">MISSION ACCOMPLISHED!</h2>
+          <div id="victory-stars" class="stars-row">★★★</div>
+          <div class="result-stats">
+            <div><span>SCORE</span><strong id="vic-score">0</strong></div>
+            <div><span>COINS EARNED</span><strong id="vic-coins">+0</strong></div>
+            <div><span>MAX COMBO</span><strong id="vic-combo">x1</strong></div>
+            <div><span>METEORS SMASHED</span><strong id="vic-meteors">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="neon-btn primary">NEXT SECTOR →</button>
+            <button id="btn-replay-level" class="neon-btn">REPLAY SECTOR</button>
+            <button id="btn-victory-menu" class="neon-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER MODAL -->
+      <section id="screen-gameover" class="screen modal">
+        <div class="modal-card gameover">
+          <div class="modal-badge danger">HULL DESTROYED</div>
+          <h2 id="gameover-title">MISSION FAILED</h2>
+          <p id="gameover-reason" class="modal-sub">Your starfighter was overwhelmed by cosmic forces.</p>
+          <div class="result-stats">
+            <div><span>FINAL SCORE</span><strong id="go-score">0</strong></div>
+            <div><span>COINS SALVAGED</span><strong id="go-coins">+0</strong></div>
+            <div><span>WAVE / PROGRESS</span><strong id="go-progress">0%</strong></div>
+            <div><span>MAX COMBO</span><strong id="go-combo">x1</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-retry-level" class="neon-btn primary">TRY AGAIN</button>
+            <button id="btn-go-hangar" class="neon-btn">UPGRADE IN HANGAR</button>
+            <button id="btn-go-menu" class="neon-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Achievement Toast Container -->
+      <div id="toast-container" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
