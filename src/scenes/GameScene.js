@@ -7,6 +7,8 @@ import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
 import { WeaponSystem } from '../systems/WeaponSystem.js';
 import { VFXSystem } from '../systems/VFXSystem.js';
+import { HudOverlay } from '../ui/HudOverlay.js';
+import { Projectile } from '../entities/Projectile.js';
 import { gameAudio } from './MenuScene.js';
 import { createSpaceBackdrop } from '../ui/NeonUI.js';
 
@@ -31,6 +33,22 @@ export class GameScene extends Phaser.Scene {
     this.phaseId = Number(data.phaseId || 1);
     this.phaseData = getPhaseById(this.phaseId);
     this.isPaused = false;
+    this.runState = {
+      score: 0,
+      combo: 1,
+      comboTimer: 0,
+      maxCombo: 1,
+      coins: 0,
+      gems: 0,
+      kills: 0,
+      burningKills: 0,
+      stealthKills: 0,
+      enemyKills: 0,
+      wave: 1,
+      freezeTimer: 0,
+      tookHullDamage: false,
+      usedTimeFreeze: false
+    };
   }
 
   create() {
@@ -132,17 +150,10 @@ export class GameScene extends Phaser.Scene {
         ? 'ENDLESS SURVIVAL'
         : `PHASE ${this.phaseData.id}: ${this.phaseData.name.toUpperCase()}`;
 
-    this.add
-      .text(24, 20, modeTitle, {
-        fontFamily: 'Orbitron, Segoe UI, sans-serif',
-        fontSize: '16px',
-        fontStyle: 'bold',
-        color: COLORS.cyanCss
-      })
-      .setDepth(DEPTH.HUD);
+    this.hud = new HudOverlay(this, modeTitle);
 
     const exitHint = this.add
-      .text(width - 24, 20, '[ESC] MENU', {
+      .text(width - 24, 20, '[ESC] PAUSE', {
         fontFamily: 'Consolas, monospace',
         fontSize: '14px',
         color: COLORS.amberCss
@@ -151,14 +162,17 @@ export class GameScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .setDepth(DEPTH.HUD);
 
-    exitHint.on('pointerdown', () => {
-      gameAudio.startMusic('menu');
-      this.scene.start('MenuScene');
-    });
+    exitHint.on('pointerdown', () => this.openPause());
 
     if (!gameAudio.muted) {
       gameAudio.startMusic('combat');
     }
+  }
+
+  openPause() {
+    if (this.scene.isActive('PauseScene')) return;
+    this.scene.pause();
+    this.scene.launch('PauseScene');
   }
 
   update(_time, delta) {
@@ -166,32 +180,79 @@ export class GameScene extends Phaser.Scene {
     const input = this.inputSystem.readFrameInput(this.player);
 
     if (input.pauseTriggered) {
-      gameAudio.startMusic('menu');
-      this.scene.start('MenuScene');
+      this.openPause();
       return;
     }
 
     this.updateBackdrop?.(dt, 1.35);
+    if (this.runState.freezeTimer > 0) {
+      this.runState.freezeTimer = Math.max(0, this.runState.freezeTimer - dt);
+    }
 
     if (this.player) {
       this.player.updateMovement(input.moveX, input.moveY, dt);
+      if (input.specialTriggered && this.player.specialCooldown <= 0) {
+        this.triggerShipSpecial();
+      }
       if (input.weaponCycle !== 0) {
         this.weaponSystem.cycle(input.weaponCycle);
         this.refreshWeaponHud();
-      } else if (input.weaponSlot >= 0) {
-        if (this.weaponSystem.selectSlot(input.weaponSlot)) {
-          this.refreshWeaponHud();
-        }
+      } else if (input.weaponSlot >= 0 && this.weaponSystem.selectSlot(input.weaponSlot)) {
+        this.refreshWeaponHud();
       }
       this.weaponSystem.update(dt, this.player, input.firing);
+      this.hud?.update(this.player, this.runState);
     }
 
+    const frozen = this.runState.freezeTimer > 0;
     const targets = [...this.meteorGroup.getChildren(), ...this.enemyGroup.getChildren()];
     this.playerBullets.getChildren().forEach((b) => b.tick?.(dt, targets));
-    this.enemyBullets.getChildren().forEach((b) => b.tick?.(dt, []));
-    this.spawnSystem?.update(dt, false);
-    this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, false));
-    this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, false));
+    this.enemyBullets.getChildren().forEach((b) => b.tick?.(dt * (frozen ? 0.25 : 1), []));
+    this.spawnSystem?.update(dt, frozen);
+    this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, frozen));
+    this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, frozen));
+  }
+
+  triggerShipSpecial() {
+    const spec = this.player.shipDef.special;
+    this.player.specialCooldown = spec.cooldown;
+    gameAudio.playPowerUp();
+    this.spawnFloatingText(this.player.x, this.player.y - 40, spec.name.toUpperCase(), COLORS.purpleCss);
+
+    if (spec.id === 'overdrive') {
+      this.player.overdriveTimer = 4.5;
+    } else if (spec.id === 'aegis_dome') {
+      this.player.aegisTimer = 5;
+      this.player.shield = this.player.maxShield;
+    } else if (spec.id === 'time_freeze') {
+      this.runState.freezeTimer = 4.5;
+      this.runState.usedTimeFreeze = true;
+    } else if (spec.id === 'hydra_salvo') {
+      for (let i = 0; i < 12; i += 1) {
+        const ang = -Math.PI + (i / 11) * Math.PI;
+        this.playerBullets.add(
+          new Projectile(this.scene ?? this, this.player.x, this.player.y - 16, 'proj_plasma', {
+            vx: Math.cos(ang) * 620,
+            vy: Math.sin(ang) * 620,
+            speed: 620,
+            damage: 45,
+            homing: true
+          })
+        );
+      }
+    } else {
+      // Radial EMP / Solar Nova / Void Purge / Cosmic Judgment shockwave
+      this.vfx?.spawnExplosion(this.player.x, this.player.y, { color: COLORS.purpleHex, scale: 3.2, count: 24 });
+      if (spec.id === 'void_rift' || spec.id === 'cosmic_judgment') {
+        this.player.shield = this.player.maxShield;
+      }
+      this.meteorGroup.getChildren().forEach((m) => {
+        if (m.active && m.takeDamage(140)) this.destroyMeteor(m, false);
+      });
+      this.enemyGroup.getChildren().forEach((e) => {
+        if (e.active && e.takeDamage(140)) this.destroyEnemy(e);
+      });
+    }
   }
 
   refreshWeaponHud() {
@@ -208,6 +269,9 @@ export class GameScene extends Phaser.Scene {
       this.player.shield -= absorbed;
       remaining -= absorbed;
     }
+    if (remaining > 0) {
+      this.runState.tookHullDamage = true;
+    }
     this.player.hp = Math.max(0, this.player.hp - remaining);
     this.player.invulnTimer = 0.85;
     this.player.shieldRegenDelay = 3.5;
@@ -215,6 +279,35 @@ export class GameScene extends Phaser.Scene {
     if (storage.getState().settings.screenShake) {
       this.cameras.main.shake(150, 0.008);
     }
+    if (this.player.hp <= 0) {
+      this.handleGameOver();
+    }
+  }
+
+  handleGameOver() {
+    const s = storage.getState();
+    s.currencies.coins += this.runState.coins;
+    s.currencies.gems += this.runState.gems;
+    s.stats.bestScore = Math.max(s.stats.bestScore || 0, this.runState.score);
+    s.stats.totalRuns = (s.stats.totalRuns || 0) + 1;
+    if (this.mode === 'endless') {
+      s.stats.endlessBestScore = Math.max(s.stats.endlessBestScore || 0, this.runState.score);
+      s.stats.endlessBestWave = Math.max(s.stats.endlessBestWave || 0, this.runState.wave);
+    }
+    storage.recordLeaderboardScore({
+      score: this.runState.score,
+      mode: this.mode.toUpperCase(),
+      phase: this.mode === 'endless' ? this.runState.wave : this.phaseId,
+      shipId: s.selectedShipId
+    });
+    this.scene.start('GameOverScene', {
+      mode: this.mode,
+      phaseId: this.phaseId,
+      score: this.runState.score,
+      kills: this.runState.kills,
+      coins: this.runState.coins,
+      gems: this.runState.gems
+    });
   }
 
   spawnFloatingText(x, y, label, color = COLORS.textPrimary) {
