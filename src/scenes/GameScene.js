@@ -4,6 +4,7 @@ import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
+import { SpawnSystem } from '../systems/SpawnSystem.js';
 import { gameAudio } from './MenuScene.js';
 import { createSpaceBackdrop } from '../ui/NeonUI.js';
 
@@ -44,6 +45,8 @@ export class GameScene extends Phaser.Scene {
 
     this.player = new Player(this, width / 2, height * 0.82, state);
     this.inputSystem = new InputSystem(this, state.settings);
+    this.meteorGroup = this.physics.add.group();
+    this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
     const modeTitle =
       this.mode === 'endless'
@@ -94,5 +97,8 @@ export class GameScene extends Phaser.Scene {
     if (this.player) {
       this.player.updateMovement(input.moveX, input.moveY, dt);
     }
+
+    this.spawnSystem?.update(dt, false);
+    this.meteorGroup?.getChildren().forEach((m) => m.tick?.(dt, false));
   }
 }
