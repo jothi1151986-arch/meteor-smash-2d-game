@@ -17,5 +17,8 @@
     "space-shooter",
     "arcade"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
 }
