@@ -32,3 +32,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Implemented `ArmoryScene` (`src/scenes/ArmoryScene.js`) weapon upgrade shop for unlocking, equipping, and upgrading all 10 weapons up to Lv.5.
 - Implemented campaign wave/phase progression, `VictoryScene` (`src/scenes/VictoryScene.js`), secret mission rewards, and Sector I hazards (Phases 1–5) in `HazardSystem`.
 - Added Sector II hazards (Phases 6–10) including toxic nebula spore clouds, gravity surge currents, and active black hole gravity wells (`src/systems/HazardSystem.js`).
+- Added Sector III hazards (Phases 11–15) including telegraphed plasma arcs, cyber matrix pulse lanes, quantum rift portals, and supernova heat flares.

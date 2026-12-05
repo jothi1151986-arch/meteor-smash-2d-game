@@ -32,6 +32,12 @@ export class HazardSystem {
     } else if (this.hazard === 'black_hole') {
       this.scene.showBanner?.('HAZARD: BLACK HOLE GRAVITY WELL');
       this.#spawnBlackHole(width * 0.5, height * 0.34);
+    } else if (this.hazard === 'plasma_arcs') {
+      this.scene.showBanner?.('HAZARD: PLASMA ARC DISCHARGES');
+    } else if (this.hazard === 'cyber_grid') {
+      this.scene.showBanner?.('HAZARD: CYBER MATRIX PULSES');
+    } else if (this.hazard === 'quantum_rifts') {
+      this.scene.showBanner?.('HAZARD: QUANTUM RIFT PORTALS');
     }
     void width;
     void height;
@@ -59,6 +65,18 @@ export class HazardSystem {
       this.scene.meteorGroup?.getChildren().forEach((m) => {
         if (m.active && m.body) m.body.velocity.x += pullX * 0.6 * dt;
       });
+    } else if (this.hazard === 'plasma_arcs' && this.timer <= 0) {
+      this.timer = 4.2;
+      this.#triggerPlasmaArc(player);
+    } else if (this.hazard === 'cyber_grid' && this.timer <= 0) {
+      this.timer = 3.8;
+      this.#triggerCyberLane(player);
+    } else if (this.hazard === 'quantum_rifts' && this.timer <= 0) {
+      this.timer = 4.5;
+      this.#spawnQuantumRift();
+    } else if (this.hazard === 'supernova_heat' && this.timer <= 0) {
+      this.timer = 2.0;
+      this.#spawnDriftParticle(COLORS.amberHex, 240);
     }
 
     // Black hole radial gravity well pull
@@ -100,6 +118,46 @@ export class HazardSystem {
         }
       }
     }
+  }
+
+  #triggerPlasmaArc(player) {
+    const { width, height } = this.scene.scale;
+    const y = 160 + Math.random() * (height - 260);
+    const warn = this.scene.add.rectangle(width / 2, y, width, 4, COLORS.crimsonHex, 0.5).setDepth(DEPTH.HAZARD);
+    this.scene.time.delayedCall(950, () => {
+      if (!warn.scene) return;
+      warn.setFillStyle(COLORS.cyanHex, 0.85).setSize(width, 16);
+      if (player?.active && Math.abs(player.y - y) < 26) {
+        this.scene.applyPlayerDamage?.(16);
+      }
+      this.scene.time.delayedCall(220, () => warn.destroy());
+    });
+  }
+
+  #triggerCyberLane(player) {
+    const { width, height } = this.scene.scale;
+    const x = 100 + Math.random() * (width - 200);
+    const lane = this.scene.add.rectangle(x, height / 2, 6, height, COLORS.emeraldHex, 0.45).setDepth(DEPTH.HAZARD);
+    this.scene.time.delayedCall(850, () => {
+      if (!lane.scene) return;
+      lane.setFillStyle(COLORS.emeraldHex, 0.85).setSize(22, height);
+      if (player?.active && Math.abs(player.x - x) < 26) {
+        this.scene.applyPlayerDamage?.(14);
+      }
+      this.scene.time.delayedCall(220, () => lane.destroy());
+    });
+  }
+
+  #spawnQuantumRift() {
+    const { width, height } = this.scene.scale;
+    const x = 100 + Math.random() * (width - 200);
+    const y = 110 + Math.random() * (height * 0.35);
+    const rift = this.scene.add.circle(x, y, 28, COLORS.cyanHex, 0.2).setStrokeStyle(2.5, COLORS.purpleHex, 0.9).setDepth(DEPTH.HAZARD);
+    this.scene.time.delayedCall(650, () => {
+      if (!this.scene.sys.isActive()) return;
+      this.scene.spawnSystem?.spawnMeteor({ x, y, type: 'crystal', tier: 2, vy: 210 });
+      rift.destroy();
+    });
   }
 
   #spawnBlackHole(x, y) {
