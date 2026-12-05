@@ -20,3 +20,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Implemented `Meteor` (`src/entities/Meteor.js`) with 6 elemental types & 3 tiers, plus `SpawnSystem` (`src/systems/SpawnSystem.js`) with wave pacing and meteor storms.
 - Added Arcade Physics meteor collision detection, shield/hull damage handling, and multi-tier meteor splitting (`src/scenes/GameScene.js`).
 - Implemented `Projectile` entity (`src/entities/Projectile.js`) and primary shooting mechanics with bullet-meteor hit detection.
+- Added all 10 unlockable/upgradeable weapons (`src/data/weapons.js`) and `WeaponSystem` (`src/systems/WeaponSystem.js`) with Q/E, 1–0, and touch HUD switching.

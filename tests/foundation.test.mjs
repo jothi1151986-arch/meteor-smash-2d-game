@@ -5,6 +5,7 @@ import { StorageSystem, createDefaultSave, sanitizeSave } from '../src/systems/S
 import { AudioSystem } from '../src/systems/AudioSystem.js';
 import { SHIPS, getShipEffectiveStats } from '../src/data/ships.js';
 import { CAMPAIGN_PHASES, getPhaseById } from '../src/data/phases.js';
+import { WEAPONS, getWeaponStats } from '../src/data/weapons.js';
 
 function makeMemoryBackend() {
   const store = new Map();
@@ -64,4 +65,13 @@ test('ships and 20 campaign phases catalogs are complete', () => {
   const stats = getShipEffectiveStats('nova_interceptor', save);
   assert.equal(stats.maxHp, 140);
   assert.equal(stats.maxShield, 75);
+});
+
+test('all 10 weapons and upgrade scaling are configured', () => {
+  assert.equal(WEAPONS.length, 10);
+  const lv1 = getWeaponStats('rocket_launcher', 1);
+  const lv5 = getWeaponStats('rocket_launcher', 5);
+  assert.ok(lv5.damage > lv1.damage);
+  assert.ok(lv5.cooldown < lv1.cooldown);
+  assert.ok(lv5.splashRadius > lv1.splashRadius);
 });

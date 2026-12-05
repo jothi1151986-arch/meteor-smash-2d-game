@@ -2,10 +2,10 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH } from '../config/constants.js';
 import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
-import { Projectile } from '../entities/Projectile.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
+import { WeaponSystem } from '../systems/WeaponSystem.js';
 import { gameAudio } from './MenuScene.js';
 import { createSpaceBackdrop } from '../ui/NeonUI.js';
 
@@ -48,8 +48,23 @@ export class GameScene extends Phaser.Scene {
     this.inputSystem = new InputSystem(this, state.settings);
     this.meteorGroup = this.physics.add.group();
     this.playerBullets = this.physics.add.group();
-    this.fireCooldown = 0;
+    this.weaponSystem = new WeaponSystem(this, state);
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
+
+    this.weaponText = this.add
+      .text(24, height - 28, '', {
+        fontFamily: 'Consolas, monospace',
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: COLORS.emeraldCss
+      })
+      .setInteractive({ useHandCursor: true })
+      .setDepth(DEPTH.HUD);
+    this.weaponText.on('pointerdown', () => {
+      this.weaponSystem.cycle(1);
+      this.refreshWeaponHud();
+    });
+    this.refreshWeaponHud();
 
     this.physics.add.overlap(this.playerBullets, this.meteorGroup, (bullet, meteor) => {
       if (!bullet.active || !meteor.active) return;
@@ -123,21 +138,27 @@ export class GameScene extends Phaser.Scene {
 
     if (this.player) {
       this.player.updateMovement(input.moveX, input.moveY, dt);
-      this.fireCooldown = Math.max(0, this.fireCooldown - dt);
-      if (input.firing && this.fireCooldown <= 0) {
-        this.fireCooldown = 0.18;
-        const shot = new Projectile(this, this.player.x, this.player.y - 26, 'proj_laser', {
-          damage: 22 * this.player.stats.damageMul
-        });
-        this.playerBullets.add(shot);
-        gameAudio.playLaser(1);
+      if (input.weaponCycle !== 0) {
+        this.weaponSystem.cycle(input.weaponCycle);
+        this.refreshWeaponHud();
+      } else if (input.weaponSlot >= 0) {
+        if (this.weaponSystem.selectSlot(input.weaponSlot)) {
+          this.refreshWeaponHud();
+        }
       }
+      this.weaponSystem.update(dt, this.player, input.firing);
     }
 
     const targets = this.meteorGroup.getChildren();
     this.playerBullets.getChildren().forEach((b) => b.tick?.(dt, targets));
     this.spawnSystem?.update(dt, false);
     targets.forEach((m) => m.tick?.(dt, false));
+  }
+
+  refreshWeaponHud() {
+    if (!this.weaponText || !this.weaponSystem) return;
+    const w = this.weaponSystem.getActiveWeaponStats();
+    this.weaponText.setText(`WEAPON [Q/E]: ${w.name.toUpperCase()} LV.${w.level}`);
   }
 
   applyPlayerDamage(amount) {
