@@ -33,7 +33,7 @@
 - [x] 20. Add player health and shield system.
 - [x] 21. Create power-up mechanics.
 - [x] 22. Implement coin and gem collection.
-- [ ] 23. Add scoring and combo system.
+- [x] 23. Add scoring and combo system.
 - [ ] 24. Create spaceship upgrade system.
 - [ ] 25. Implement weapon upgrade shop.
 

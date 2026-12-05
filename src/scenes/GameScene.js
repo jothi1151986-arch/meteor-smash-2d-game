@@ -210,6 +210,12 @@ export class GameScene extends Phaser.Scene {
     if (this.runState.freezeTimer > 0) {
       this.runState.freezeTimer = Math.max(0, this.runState.freezeTimer - dt);
     }
+    if (this.runState.comboTimer > 0) {
+      this.runState.comboTimer -= dt;
+      if (this.runState.comboTimer <= 0) {
+        this.runState.combo = 1;
+      }
+    }
 
     if (this.player) {
       this.player.updateMovement(input.moveX, input.moveY, dt);
@@ -335,6 +341,9 @@ export class GameScene extends Phaser.Scene {
     const s = storage.getState();
     s.currencies.coins += this.runState.coins;
     s.currencies.gems += this.runState.gems;
+    s.stats.coinsCollected = (s.stats.coinsCollected || 0) + this.runState.coins;
+    s.stats.gemsCollected = (s.stats.gemsCollected || 0) + this.runState.gems;
+    s.stats.highestCombo = Math.max(s.stats.highestCombo || 0, this.runState.maxCombo);
     s.stats.bestScore = Math.max(s.stats.bestScore || 0, this.runState.score);
     s.stats.totalRuns = (s.stats.totalRuns || 0) + 1;
     if (this.mode === 'endless') {
@@ -399,10 +408,25 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  registerScoreKill(baseScore) {
+    this.runState.kills += 1;
+    this.runState.combo = Math.min(10, this.runState.combo + 1);
+    this.runState.comboTimer = 3.2;
+    this.runState.maxCombo = Math.max(this.runState.maxCombo, this.runState.combo);
+    const earned = Math.round(baseScore * this.runState.combo);
+    this.runState.score += earned;
+    this.spawnSystem.waveKills += 1;
+    return earned;
+  }
+
   destroyMeteor(meteor, splitAllowed = true) {
     if (!meteor || !meteor.active) return;
     const { x, y, tier, meteorType, spec } = meteor;
     meteor.destroy();
+    if (meteorType === 'burning') this.runState.burningKills += 1;
+    const earned = this.registerScoreKill(spec.score);
+    const s = storage.getState();
+    s.stats.meteorsDestroyed = (s.stats.meteorsDestroyed || 0) + 1;
     const colorMap = {
       burning: COLORS.amberHex,
       frozen: 0x7dd3fc,
@@ -419,7 +443,7 @@ export class GameScene extends Phaser.Scene {
     if (storage.getState().settings.screenShake && tier >= 2) {
       this.cameras.main.shake(90, tier === 3 ? 0.006 : 0.003);
     }
-    this.spawnFloatingText(x, y, `+${spec.score}`, spec.isRare ? COLORS.amberCss : COLORS.emeraldCss);
+    this.spawnFloatingText(x, y, `+${earned}`, spec.isRare ? COLORS.amberCss : COLORS.emeraldCss);
 
     if (spec.isRare || Math.random() < 0.14) {
       this.powerUpGroup?.add(new PowerUp(this, x, y));
@@ -445,11 +469,16 @@ export class GameScene extends Phaser.Scene {
 
   destroyEnemy(enemy) {
     if (!enemy || !enemy.active) return;
-    const { x, y, spec } = enemy;
+    const { x, y, spec, enemyType } = enemy;
     enemy.destroy();
+    this.runState.enemyKills += 1;
+    if (enemyType === 'stealth') this.runState.stealthKills += 1;
+    const earned = this.registerScoreKill(spec.score);
+    const s = storage.getState();
+    s.stats.enemiesDestroyed = (s.stats.enemiesDestroyed || 0) + 1;
     this.vfx?.spawnExplosion(x, y, { color: COLORS.crimsonHex, secondary: COLORS.amberHex, scale: 1.05, count: 16 });
     gameAudio.playExplosion(0.95);
-    this.spawnFloatingText(x, y, `+${spec.score}`, COLORS.amberCss);
+    this.spawnFloatingText(x, y, `+${earned}`, COLORS.amberCss);
     this.collectibleGroup?.add(new Collectible(this, x, y, 'coin', spec.coins || 10));
     if (Math.random() < 0.16) {
       this.collectibleGroup?.add(new Collectible(this, x - 10, y, 'gem', 1));

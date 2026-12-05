@@ -10,6 +10,7 @@ import { LevelSelectScene } from './scenes/LevelSelectScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
 import { GameOverScene } from './scenes/GameOverScene.js';
+import { LeaderboardScene } from './scenes/LeaderboardScene.js';
 
 export function launchGame() {
   const scenes = [
@@ -22,7 +23,8 @@ export function launchGame() {
     LevelSelectScene,
     GameScene,
     PauseScene,
-    GameOverScene
+    GameOverScene,
+    LeaderboardScene
   ];
   return new Phaser.Game(createGameConfig(scenes));
 }

@@ -27,3 +27,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added `HudOverlay` (`src/ui/HudOverlay.js`), `PauseScene` (`src/scenes/PauseScene.js`), `GameOverScene` (`src/scenes/GameOverScene.js`), regenerating shields, and all 8 ship special abilities.
 - Added `PowerUp` mechanics (`src/entities/PowerUp.js`) supporting Shield, Repair, Rapid Fire, Overdrive, Time Freeze, and Magnet buffs.
 - Implemented `Collectible` Coin and Cosmic Gem drops (`src/entities/Collectible.js`) with magnetic pickup attraction.
+- Added combo multiplier scoring system (`registerScoreKill`) and `LeaderboardScene` (`src/scenes/LeaderboardScene.js`) displaying Top 10 runs and career stats.
