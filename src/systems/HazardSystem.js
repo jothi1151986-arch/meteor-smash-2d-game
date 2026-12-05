@@ -25,6 +25,13 @@ export class HazardSystem {
       this.scene.showBanner?.('HAZARD: CRYO DRIFT ACTIVE');
     } else if (this.hazard === 'meteor_storm') {
       this.scene.showBanner?.('HAZARD: HIGH-DENSITY METEOR STORM');
+    } else if (this.hazard === 'toxic_spores') {
+      this.scene.showBanner?.('HAZARD: TOXIC NEBULA SPORES');
+    } else if (this.hazard === 'gravity_surge') {
+      this.scene.showBanner?.('HAZARD: GRAVITY CHAOS SURGES');
+    } else if (this.hazard === 'black_hole') {
+      this.scene.showBanner?.('HAZARD: BLACK HOLE GRAVITY WELL');
+      this.#spawnBlackHole(width * 0.5, height * 0.34);
     }
     void width;
     void height;
@@ -41,6 +48,41 @@ export class HazardSystem {
     } else if (this.hazard === 'cryo_drift' && this.timer <= 0) {
       this.timer = 2.4;
       this.#spawnDriftParticle(0x7dd3fc, 150);
+    } else if (this.hazard === 'toxic_spores' && this.timer <= 0) {
+      this.timer = 3.6;
+      this.#spawnSporeCloud();
+    } else if (this.hazard === 'gravity_surge') {
+      const pullX = Math.sin(this.elapsed * 1.4) * 95;
+      if (player?.active) {
+        player.x = Phaser.Math.Clamp(player.x + pullX * 0.35 * dt, 36, this.scene.scale.width - 36);
+      }
+      this.scene.meteorGroup?.getChildren().forEach((m) => {
+        if (m.active && m.body) m.body.velocity.x += pullX * 0.6 * dt;
+      });
+    }
+
+    // Black hole radial gravity well pull
+    for (const bh of this.blackHoles) {
+      bh.ring.angle += 90 * dt;
+      bh.core.setScale(1 + Math.sin(this.elapsed * 4) * 0.08);
+      if (player?.active) {
+        const dist = Phaser.Math.Distance.Between(player.x, player.y, bh.x, bh.y);
+        if (dist < 320 && dist > 18) {
+          const ang = Math.atan2(bh.y - player.y, bh.x - player.x);
+          const force = (1 - dist / 320) * 145 * dt;
+          player.x += Math.cos(ang) * force;
+          player.y += Math.sin(ang) * force;
+        }
+      }
+      this.scene.meteorGroup?.getChildren().forEach((m) => {
+        if (!m.active || !m.body) return;
+        const d = Phaser.Math.Distance.Between(m.x, m.y, bh.x, bh.y);
+        if (d < 260 && d > 20) {
+          const a = Math.atan2(bh.y - m.y, bh.x - m.x);
+          m.body.velocity.x += Math.cos(a) * 160 * dt;
+          m.body.velocity.y += Math.sin(a) * 160 * dt;
+        }
+      });
     }
 
     // Update active hazard zones (if any)
@@ -60,6 +102,29 @@ export class HazardSystem {
     }
   }
 
+  #spawnBlackHole(x, y) {
+    const ring = this.scene.add
+      .circle(x, y, 56, COLORS.purpleHex, 0.14)
+      .setStrokeStyle(3, COLORS.purpleHex, 0.85)
+      .setDepth(DEPTH.HAZARD - 1);
+    const core = this.scene.add
+      .circle(x, y, 24, 0x020108, 0.96)
+      .setStrokeStyle(2, COLORS.cyanHex, 0.75)
+      .setDepth(DEPTH.HAZARD);
+    this.blackHoles.push({ x, y, ring, core, sprite: ring });
+  }
+
+  #spawnSporeCloud() {
+    const { width, height } = this.scene.scale;
+    const x = 90 + Math.random() * (width - 180);
+    const y = 140 + Math.random() * (height * 0.55);
+    const cloud = this.scene.add
+      .circle(x, y, 52, COLORS.emeraldHex, 0.16)
+      .setStrokeStyle(2, COLORS.emeraldHex, 0.55)
+      .setDepth(DEPTH.HAZARD);
+    this.activeZones.push({ sprite: cloud, radius: 52, damage: 10, life: 4.5, tickCd: 0.25 });
+  }
+
   #spawnDriftParticle(color, speedY) {
     const { width } = this.scene.scale;
     const x = 60 + Math.random() * (width - 120);
@@ -77,7 +142,10 @@ export class HazardSystem {
   }
 
   destroy() {
-    this.blackHoles.forEach((b) => b.sprite?.destroy());
+    this.blackHoles.forEach((b) => {
+      b.ring?.destroy();
+      b.core?.destroy();
+    });
     this.activeZones.forEach((z) => z.sprite?.destroy());
     this.blackHoles = [];
     this.activeZones = [];
