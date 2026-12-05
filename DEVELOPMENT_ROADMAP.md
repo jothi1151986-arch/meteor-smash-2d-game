@@ -35,7 +35,7 @@
 - [x] 22. Implement coin and gem collection.
 - [x] 23. Add scoring and combo system.
 - [x] 24. Create spaceship upgrade system.
-- [ ] 25. Implement weapon upgrade shop.
+- [x] 25. Implement weapon upgrade shop.
 
 ### Stage 5 – Campaign (20 Phases)
 - [ ] 26. Develop Phase 1–5 (Asteroid Valley to Asteroid King).

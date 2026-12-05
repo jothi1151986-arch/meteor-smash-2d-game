@@ -11,6 +11,7 @@ import { GameScene } from './scenes/GameScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
 import { GameOverScene } from './scenes/GameOverScene.js';
 import { LeaderboardScene } from './scenes/LeaderboardScene.js';
+import { ArmoryScene } from './scenes/ArmoryScene.js';
 
 export function launchGame() {
   const scenes = [
@@ -20,6 +21,7 @@ export function launchGame() {
     SettingsScene,
     HowToPlayScene,
     HangarScene,
+    ArmoryScene,
     LevelSelectScene,
     GameScene,
     PauseScene,

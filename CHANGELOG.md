@@ -29,3 +29,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Implemented `Collectible` Coin and Cosmic Gem drops (`src/entities/Collectible.js`) with magnetic pickup attraction.
 - Added combo multiplier scoring system (`registerScoreKill`) and `LeaderboardScene` (`src/scenes/LeaderboardScene.js`) displaying Top 10 runs and career stats.
 - Extracted `UpgradeSystem` (`src/systems/UpgradeSystem.js`) for ship/weapon unlocks and stat upgrades, integrated with `HangarScene` and unit tests.
+- Implemented `ArmoryScene` (`src/scenes/ArmoryScene.js`) weapon upgrade shop for unlocking, equipping, and upgrading all 10 weapons up to Lv.5.
