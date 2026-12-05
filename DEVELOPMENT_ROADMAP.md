@@ -9,7 +9,7 @@
 - [x] 02. Configure Vite development environment.
 - [x] 03. Install and configure Phaser 3.
 - [x] 04. Create project folder architecture.
-- [ ] 05. Create initial game configuration.
+- [x] 05. Create initial game configuration.
 
 ### Stage 2 – Design and Interface
 - [ ] 06. Develop animated loading screen.

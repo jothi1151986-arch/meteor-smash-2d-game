@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { GAME_WIDTH, GAME_HEIGHT, DEFAULT_SETTINGS, GAME_INFO } from '../src/config/constants.js';
+import { StorageSystem, createDefaultSave, sanitizeSave } from '../src/systems/StorageSystem.js';
+import { AudioSystem } from '../src/systems/AudioSystem.js';
+
+function makeMemoryBackend() {
+  const store = new Map();
+  return {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k)
+  };
+}
+
+test('constants define logical dimensions and game identity', () => {
+  assert.equal(GAME_WIDTH, 1280);
+  assert.equal(GAME_HEIGHT, 720);
+  assert.equal(GAME_INFO.title, 'METEOR SMASH');
+});
+
+test('StorageSystem persists and sanitizes settings and corrupted data', () => {
+  const backend = makeMemoryBackend();
+  const s = new StorageSystem(backend);
+  assert.deepEqual(s.getState().settings, DEFAULT_SETTINGS);
+
+  s.updateSettings({ musicVolume: 0.3, graphicsQuality: 'low' });
+  const sReloaded = new StorageSystem(backend);
+  assert.equal(sReloaded.getState().settings.musicVolume, 0.3);
+  assert.equal(sReloaded.getState().settings.graphicsQuality, 'low');
+
+  const sanitized = sanitizeSave({
+    settings: { musicVolume: 99, graphicsQuality: 'invalid' },
+    currencies: { coins: -50, gems: 12 },
+    campaign: { highestUnlockedPhase: 999 }
+  });
+  assert.equal(sanitized.settings.musicVolume, 1);
+  assert.equal(sanitized.settings.graphicsQuality, 'high');
+  assert.equal(sanitized.currencies.coins, 0);
+  assert.equal(sanitized.currencies.gems, 12);
+  assert.equal(sanitized.campaign.highestUnlockedPhase, 20);
+  assert.ok(createDefaultSave().unlockedShips.includes('nova_interceptor'));
+});
+
+test('AudioSystem initializes safely without browser AudioContext', () => {
+  const audio = new AudioSystem();
+  assert.equal(audio.init(), false);
+  audio.applySettings({ musicVolume: 0.2, sfxVolume: 0.9, muted: true });
+  assert.equal(audio.musicVolume, 0.2);
+  assert.equal(audio.sfxVolume, 0.9);
+  assert.equal(audio.muted, true);
+});
