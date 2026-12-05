@@ -3,9 +3,11 @@ import { createGameConfig } from './config/gameConfig.js';
 import { BootScene } from './scenes/BootScene.js';
 import { PreloadScene } from './scenes/PreloadScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
+import { SettingsScene } from './scenes/SettingsScene.js';
+import { HowToPlayScene } from './scenes/HowToPlayScene.js';
 
 export function launchGame() {
-  const scenes = [BootScene, PreloadScene, MenuScene];
+  const scenes = [BootScene, PreloadScene, MenuScene, SettingsScene, HowToPlayScene];
   return new Phaser.Game(createGameConfig(scenes));
 }
 
