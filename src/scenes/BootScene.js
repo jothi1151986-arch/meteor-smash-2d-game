@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
+import { COLORS } from '../config/constants.js';
 
 /**
- * Initial BootScene responsible for stage initialization before PreloadScene.
+ * BootScene initializes renderer defaults and hands off to PreloadScene.
  */
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -9,14 +10,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale;
-    this.cameras.main.setBackgroundColor('#03050e');
-    this.add
-      .text(width / 2, height / 2, 'METEOR SMASH // PHASER 3 ONLINE', {
-        fontFamily: 'Orbitron, Segoe UI, sans-serif',
-        fontSize: '24px',
-        color: '#00f5ff'
-      })
-      .setOrigin(0.5);
+    this.cameras.main.setBackgroundColor(COLORS.voidHex);
+    this.scene.start('PreloadScene');
   }
 }

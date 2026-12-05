@@ -12,7 +12,7 @@
 - [x] 05. Create initial game configuration.
 
 ### Stage 2 – Design and Interface
-- [ ] 06. Develop animated loading screen.
+- [x] 06. Develop animated loading screen.
 - [ ] 07. Create futuristic main menu.
 - [ ] 08. Implement game settings interface.
 - [ ] 09. Create spaceship selection screen.

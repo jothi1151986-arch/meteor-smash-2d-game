@@ -10,3 +10,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Installed Phaser 3 (`phaser`) and configured `createGameConfig`, `BootScene`, and Arcade Physics runtime (`src/config/gameConfig.js`, `src/main.js`).
 - Organized modular Phaser 3 directory architecture (`src/config`, `src/data`, `src/entities`, `src/scenes`, `src/systems`, `src/ui`, `docs/ARCHITECTURE.md`) and removed legacy vanilla modules on `develop`.
 - Added global game constants (`src/config/constants.js`), full `StorageSystem` save/load schema (`src/systems/StorageSystem.js`), procedural `AudioSystem` (`src/systems/AudioSystem.js`), and foundation unit tests (`tests/foundation.test.mjs`).
+- Added procedural `TextureFactory` generating crisp sprites for 8 ships, 6 meteor types, 6 enemies, 4 bosses, projectiles, and pickups (`src/systems/TextureFactory.js`), shared `NeonUI` builders (`src/ui/NeonUI.js`), and animated `PreloadScene` (`src/scenes/PreloadScene.js`).

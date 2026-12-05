@@ -1,13 +1,11 @@
 import Phaser from 'phaser';
 import { createGameConfig } from './config/gameConfig.js';
 import { BootScene } from './scenes/BootScene.js';
+import { PreloadScene } from './scenes/PreloadScene.js';
 
-/**
- * Launches the METEOR SMASH Phaser 3 runtime.
- */
 export function launchGame() {
-  const config = createGameConfig([BootScene]);
-  return new Phaser.Game(config);
+  const scenes = [BootScene, PreloadScene];
+  return new Phaser.Game(createGameConfig(scenes));
 }
 
 if (typeof window !== 'undefined') {
