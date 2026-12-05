@@ -123,6 +123,27 @@ export class InputSystem {
     this.scene.input.on('gameout', () => {
       this.pointerFollowActive = false;
     });
+
+    this.#boundBlur = () => {
+      this.joystick.active = false;
+      this.joystick.pointerId = null;
+      this.joystick.x = 0;
+      this.joystick.y = 0;
+      this.touchFire = false;
+      this.pointerFollowActive = false;
+      this.joyKnob?.setPosition(this.joystick.baseX, this.joystick.baseY);
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('blur', this.#boundBlur);
+    }
+  }
+
+  #boundBlur;
+
+  destroy() {
+    if (typeof window !== 'undefined' && this.#boundBlur) {
+      window.removeEventListener('blur', this.#boundBlur);
+    }
   }
 
   #updateJoystick(pointer) {

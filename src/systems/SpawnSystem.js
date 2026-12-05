@@ -64,6 +64,9 @@ export class SpawnSystem {
   }
 
   spawnMeteor(overrides = {}) {
+    if (this.scene.meteorGroup && this.scene.meteorGroup.getLength() >= 26) {
+      return null;
+    }
     const { width } = this.scene.scale;
     const endlessPool = ['stone', 'iron', 'crystal', 'burning', 'frozen', 'rare'];
     const pool = this.mode === 'endless'
@@ -87,6 +90,9 @@ export class SpawnSystem {
   }
 
   spawnEnemy(typeOverride = null) {
+    if (this.scene.enemyGroup && this.scene.enemyGroup.getLength() >= 12) {
+      return null;
+    }
     const { width } = this.scene.scale;
     const endlessEnemies = ['scout', 'interceptor', 'bomber', 'sniper', 'carrier', 'stealth'];
     const pool = this.mode === 'endless'

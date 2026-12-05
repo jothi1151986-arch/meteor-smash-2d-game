@@ -238,6 +238,11 @@ export class GameScene extends Phaser.Scene {
         gameAudio.startMusic(this.activeBoss ? 'boss' : 'combat');
       }
     });
+
+    this.events.once('shutdown', () => {
+      this.hazardSystem?.destroy();
+      this.inputSystem?.destroy?.();
+    });
   }
 
   showBanner(msg) {
@@ -535,7 +540,7 @@ export class GameScene extends Phaser.Scene {
       for (let i = 0; i < 12; i += 1) {
         const ang = -Math.PI + (i / 11) * Math.PI;
         this.playerBullets.add(
-          new Projectile(this.scene ?? this, this.player.x, this.player.y - 16, 'proj_plasma', {
+          new Projectile(this, this.player.x, this.player.y - 16, 'proj_plasma', {
             vx: Math.cos(ang) * 620,
             vy: Math.sin(ang) * 620,
             speed: 620,
@@ -656,6 +661,24 @@ export class GameScene extends Phaser.Scene {
       if (Phaser.Math.Distance.Between(cx, cy, m.x, m.y) <= radius) {
         if (m.takeDamage(damage)) {
           this.destroyMeteor(m, true);
+        }
+      }
+    });
+
+    this.enemyGroup.getChildren().forEach((e) => {
+      if (!e.active || e === ignoreTarget) return;
+      if (Phaser.Math.Distance.Between(cx, cy, e.x, e.y) <= radius) {
+        if (e.takeDamage(damage)) {
+          this.destroyEnemy(e);
+        }
+      }
+    });
+
+    this.bossGroup.getChildren().forEach((b) => {
+      if (!b.active || b === ignoreTarget) return;
+      if (Phaser.Math.Distance.Between(cx, cy, b.x, b.y) <= radius + 40) {
+        if (b.takeDamage(damage)) {
+          this.defeatBoss(b);
         }
       }
     });
