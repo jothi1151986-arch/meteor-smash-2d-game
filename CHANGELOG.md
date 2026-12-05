@@ -16,3 +16,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added 8 unlockable/upgradeable spaceships (`src/data/ships.js`) and `HangarScene` (`src/scenes/HangarScene.js`) with live stat previews and special abilities.
 - Added all 20 campaign phases (`src/data/phases.js`) and `LevelSelectScene` (`src/scenes/LevelSelectScene.js`) with sector navigation, boss indicators, and secret mission tracking.
 - Implemented `Player` Arcade Physics entity (`src/entities/Player.js`) with banking tilt, shield aura, and thruster particles, plus `GameScene` (`src/scenes/GameScene.js`).
+- Added unified `InputSystem` (`src/systems/InputSystem.js`) supporting Keyboard (`WASD`/Arrows/1–0/Q–E/Shift/Esc), Mouse-Follow steering, and Touch Virtual Joystick + Special pads.
