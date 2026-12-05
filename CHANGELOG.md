@@ -25,3 +25,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added `VFXSystem` (`src/systems/VFXSystem.js`) with shockwave rings, multi-color explosion particle bursts, and hit-spark effects.
 - Implemented `Enemy` AI (`src/entities/Enemy.js`) across 6 archetypes (`scout`, `interceptor`, `bomber`, `sniper`, `carrier`, `stealth`) with enemy projectiles and collisions.
 - Added `HudOverlay` (`src/ui/HudOverlay.js`), `PauseScene` (`src/scenes/PauseScene.js`), `GameOverScene` (`src/scenes/GameOverScene.js`), regenerating shields, and all 8 ship special abilities.
+- Added `PowerUp` mechanics (`src/entities/PowerUp.js`) supporting Shield, Repair, Rapid Fire, Overdrive, Time Freeze, and Magnet buffs.

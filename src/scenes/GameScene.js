@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH } from '../config/constants.js';
 import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
+import { PowerUp } from '../entities/PowerUp.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
@@ -70,6 +71,7 @@ export class GameScene extends Phaser.Scene {
     this.enemyGroup = this.physics.add.group();
     this.playerBullets = this.physics.add.group();
     this.enemyBullets = this.physics.add.group();
+    this.powerUpGroup = this.physics.add.group();
     this.weaponSystem = new WeaponSystem(this, state);
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
@@ -145,6 +147,11 @@ export class GameScene extends Phaser.Scene {
       else bullet.destroy();
     });
 
+    this.physics.add.overlap(this.player, this.powerUpGroup, (_player, pu) => {
+      if (!pu.active) return;
+      this.applyPowerUp(pu);
+    });
+
     const modeTitle =
       this.mode === 'endless'
         ? 'ENDLESS SURVIVAL'
@@ -211,6 +218,30 @@ export class GameScene extends Phaser.Scene {
     this.spawnSystem?.update(dt, frozen);
     this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, frozen));
     this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, frozen));
+    this.powerUpGroup.getChildren().forEach((p) => p.tick?.(dt));
+  }
+
+  applyPowerUp(pu) {
+    const type = pu.powerType;
+    const label = pu.spec.label;
+    pu.destroy();
+    gameAudio.playPowerUp();
+    this.spawnFloatingText(this.player.x, this.player.y - 36, label, COLORS.emeraldCss);
+
+    if (type === 'shield') {
+      this.player.shield = Math.min(this.player.maxShield, this.player.shield + 50);
+    } else if (type === 'repair') {
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
+    } else if (type === 'rapid') {
+      this.player.rapidFireTimer = 7;
+    } else if (type === 'overdrive') {
+      this.player.overdriveTimer = 6;
+    } else if (type === 'freeze') {
+      this.runState.freezeTimer = 5;
+      this.runState.usedTimeFreeze = true;
+    } else if (type === 'magnet') {
+      this.player.magnetTimer = 9;
+    }
   }
 
   triggerShipSpecial() {
@@ -373,6 +404,10 @@ export class GameScene extends Phaser.Scene {
       this.cameras.main.shake(90, tier === 3 ? 0.006 : 0.003);
     }
     this.spawnFloatingText(x, y, `+${spec.score}`, spec.isRare ? COLORS.amberCss : COLORS.emeraldCss);
+
+    if (spec.isRare || Math.random() < 0.14) {
+      this.powerUpGroup?.add(new PowerUp(this, x, y));
+    }
 
       if (splitAllowed && tier > 1) {
       for (const side of [-1, 1]) {

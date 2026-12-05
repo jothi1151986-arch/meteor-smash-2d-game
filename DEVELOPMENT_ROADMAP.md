@@ -31,7 +31,7 @@
 ### Stage 4 – Game Systems
 - [x] 19. Implement enemy spaceship AI.
 - [x] 20. Add player health and shield system.
-- [ ] 21. Create power-up mechanics.
+- [x] 21. Create power-up mechanics.
 - [ ] 22. Implement coin and gem collection.
 - [ ] 23. Add scoring and combo system.
 - [ ] 24. Create spaceship upgrade system.
