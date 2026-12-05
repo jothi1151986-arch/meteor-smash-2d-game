@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH } from '../config/constants.js';
 import { SHIPS, getShipEffectiveStats } from '../data/ships.js';
 import { storage } from '../systems/StorageSystem.js';
+import { getShipUpgradeCost, unlockOrEquipShip, upgradeShipStat } from '../systems/UpgradeSystem.js';
 import { gameAudio } from './MenuScene.js';
 import { createNeonButton, createPanelCard, createSceneHeader, createSpaceBackdrop } from '../ui/NeonUI.js';
 
@@ -113,61 +114,40 @@ export class HangarScene extends Phaser.Scene {
     );
 
     const handlePrimaryAction = () => {
-      const s = storage.getState();
       const ship = SHIPS[this.selectedIndex];
-      const isUnlocked = s.unlockedShips.includes(ship.id);
-
-      if (isUnlocked) {
-        s.selectedShipId = ship.id;
-        storage.save();
-        feedbackText.setText(`${ship.name.toUpperCase()} EQUIPPED!`);
-        refreshView();
+      const res = unlockOrEquipShip(storage, ship.id);
+      if (!res.ok) {
+        gameAudio.playDamage();
+        feedbackText.setText(`NEED ${ship.costCoins} COINS & ${ship.costGems} GEMS`);
         return;
       }
-
-      if (s.currencies.coins >= ship.costCoins && s.currencies.gems >= ship.costGems) {
-        s.currencies.coins -= ship.costCoins;
-        s.currencies.gems -= ship.costGems;
-        s.unlockedShips.push(ship.id);
-        s.shipUpgrades[ship.id] = s.shipUpgrades[ship.id] || { hull: 0, speed: 0, shield: 0, power: 0 };
-        s.selectedShipId = ship.id;
-        storage.save();
+      if (res.action === 'unlocked') {
         gameAudio.playPowerUp();
         header.refreshCurrency();
         feedbackText.setText(`UNLOCKED & EQUIPPED ${ship.name.toUpperCase()}!`);
-        refreshView();
       } else {
-        gameAudio.playDamage();
-        feedbackText.setText(`NEED ${ship.costCoins} COINS & ${ship.costGems} GEMS`);
+        feedbackText.setText(`${ship.name.toUpperCase()} EQUIPPED!`);
       }
+      refreshView();
     };
 
     const handleUpgrade = (statKey) => {
-      const s = storage.getState();
       const ship = SHIPS[this.selectedIndex];
-      if (!s.unlockedShips.includes(ship.id)) {
-        feedbackText.setText('UNLOCK THIS SHIP FIRST TO UPGRADE');
+      const res = upgradeShipStat(storage, ship.id, statKey);
+      if (!res.ok) {
+        if (res.reason === 'locked') {
+          feedbackText.setText('UNLOCK THIS SHIP FIRST TO UPGRADE');
+        } else if (res.reason === 'max_level') {
+          feedbackText.setText(`${statKey.toUpperCase()} ALREADY AT MAX LEVEL (LV 5)`);
+        } else {
+          gameAudio.playDamage();
+          feedbackText.setText(`NEED ${res.cost} COINS TO UPGRADE ${statKey.toUpperCase()}`);
+        }
         return;
       }
-      const upg = s.shipUpgrades[ship.id] || { hull: 0, speed: 0, shield: 0, power: 0 };
-      const curLv = upg[statKey] || 0;
-      if (curLv >= 5) {
-        feedbackText.setText(`${statKey.toUpperCase()} ALREADY AT MAX LEVEL (LV 5)`);
-        return;
-      }
-      const cost = 100 + curLv * 80;
-      if (s.currencies.coins < cost) {
-        gameAudio.playDamage();
-        feedbackText.setText(`NEED ${cost} COINS TO UPGRADE ${statKey.toUpperCase()}`);
-        return;
-      }
-      s.currencies.coins -= cost;
-      upg[statKey] = curLv + 1;
-      s.shipUpgrades[ship.id] = upg;
-      storage.save();
       gameAudio.playPowerUp();
       header.refreshCurrency();
-      feedbackText.setText(`${statKey.toUpperCase()} UPGRADED TO LV ${upg[statKey]}!`);
+      feedbackText.setText(`${statKey.toUpperCase()} UPGRADED TO LV ${res.level}!`);
       refreshView();
     };
 
@@ -211,7 +191,7 @@ export class HangarScene extends Phaser.Scene {
 
       upgradeSpecs.forEach(([label, key], i) => {
         const lv = upg[key] || 0;
-        const cost = 100 + lv * 80;
+        const cost = getShipUpgradeCost(lv);
         upgButtons[i].setLabel(lv >= 5 ? `${key.toUpperCase()} MAX` : `${label} (${cost}C)`);
       });
     };

@@ -29,13 +29,13 @@
 - [x] 18. Add explosion and particle animations.
 
 ### Stage 4 – Game Systems
-- [ ] 19. Implement enemy spaceship AI.
-- [ ] 20. Add player health and shield system.
-- [ ] 21. Create power-up mechanics.
-- [ ] 22. Implement coin and gem collection.
-- [ ] 23. Add scoring and combo system.
-- [ ] 24. Create spaceship upgrade system.
-- [ ] 25. Implement weapon upgrade shop.
+- [x] 19. Implement enemy spaceship AI.
+- [x] 20. Add player health and shield system.
+- [x] 21. Create power-up mechanics.
+- [x] 22. Implement coin and gem collection.
+- [x] 23. Add scoring and combo system.
+- [x] 24. Create spaceship upgrade system.
+- [x] 25. Implement weapon upgrade shop.
 
 ### Stage 5 – Campaign (20 Phases)
 - [ ] 26. Develop Phase 1–5 (Asteroid Valley to Asteroid King).

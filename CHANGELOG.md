@@ -23,3 +23,10 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added all 10 unlockable/upgradeable weapons (`src/data/weapons.js`) and `WeaponSystem` (`src/systems/WeaponSystem.js`) with Q/E, 1–0, and touch HUD switching.
 - Implemented meteor destruction effects including floating damage/score popups, splash AOE rings, and impact screen shake (`src/scenes/GameScene.js`).
 - Added `VFXSystem` (`src/systems/VFXSystem.js`) with shockwave rings, multi-color explosion particle bursts, and hit-spark effects.
+- Implemented `Enemy` AI (`src/entities/Enemy.js`) across 6 archetypes (`scout`, `interceptor`, `bomber`, `sniper`, `carrier`, `stealth`) with enemy projectiles and collisions.
+- Added `HudOverlay` (`src/ui/HudOverlay.js`), `PauseScene` (`src/scenes/PauseScene.js`), `GameOverScene` (`src/scenes/GameOverScene.js`), regenerating shields, and all 8 ship special abilities.
+- Added `PowerUp` mechanics (`src/entities/PowerUp.js`) supporting Shield, Repair, Rapid Fire, Overdrive, Time Freeze, and Magnet buffs.
+- Implemented `Collectible` Coin and Cosmic Gem drops (`src/entities/Collectible.js`) with magnetic pickup attraction.
+- Added combo multiplier scoring system (`registerScoreKill`) and `LeaderboardScene` (`src/scenes/LeaderboardScene.js`) displaying Top 10 runs and career stats.
+- Extracted `UpgradeSystem` (`src/systems/UpgradeSystem.js`) for ship/weapon unlocks and stat upgrades, integrated with `HangarScene` and unit tests.
+- Implemented `ArmoryScene` (`src/scenes/ArmoryScene.js`) weapon upgrade shop for unlocking, equipping, and upgrading all 10 weapons up to Lv.5.

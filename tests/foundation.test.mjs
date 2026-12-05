@@ -6,6 +6,7 @@ import { AudioSystem } from '../src/systems/AudioSystem.js';
 import { SHIPS, getShipEffectiveStats } from '../src/data/ships.js';
 import { CAMPAIGN_PHASES, getPhaseById } from '../src/data/phases.js';
 import { WEAPONS, getWeaponStats } from '../src/data/weapons.js';
+import { unlockOrEquipShip, upgradeShipStat, unlockOrEquipWeapon, upgradeWeaponLevel } from '../src/systems/UpgradeSystem.js';
 
 function makeMemoryBackend() {
   const store = new Map();
@@ -74,4 +75,27 @@ test('all 10 weapons and upgrade scaling are configured', () => {
   assert.ok(lv5.damage > lv1.damage);
   assert.ok(lv5.cooldown < lv1.cooldown);
   assert.ok(lv5.splashRadius > lv1.splashRadius);
+});
+
+test('UpgradeSystem unlocks and upgrades ships and weapons safely', () => {
+  const s = new StorageSystem(makeMemoryBackend());
+  s.getState().currencies.coins = 2000;
+  s.getState().currencies.gems = 15;
+
+  const shipRes = unlockOrEquipShip(s, 'cyber_viper');
+  assert.equal(shipRes.ok, true);
+  assert.equal(shipRes.action, 'unlocked');
+  assert.equal(s.getState().selectedShipId, 'cyber_viper');
+
+  const upgShip = upgradeShipStat(s, 'cyber_viper', 'hull');
+  assert.equal(upgShip.ok, true);
+  assert.equal(upgShip.level, 1);
+
+  const wepRes = unlockOrEquipWeapon(s, 'plasma_cannon');
+  assert.equal(wepRes.ok, true);
+  assert.equal(s.getState().selectedWeaponId, 'plasma_cannon');
+
+  const upgWep = upgradeWeaponLevel(s, 'plasma_cannon');
+  assert.equal(upgWep.ok, true);
+  assert.equal(upgWep.level, 2);
 });

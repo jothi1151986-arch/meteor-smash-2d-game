@@ -2,11 +2,15 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH } from '../config/constants.js';
 import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
+import { PowerUp } from '../entities/PowerUp.js';
+import { Collectible } from '../entities/Collectible.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
 import { WeaponSystem } from '../systems/WeaponSystem.js';
 import { VFXSystem } from '../systems/VFXSystem.js';
+import { HudOverlay } from '../ui/HudOverlay.js';
+import { Projectile } from '../entities/Projectile.js';
 import { gameAudio } from './MenuScene.js';
 import { createSpaceBackdrop } from '../ui/NeonUI.js';
 
@@ -31,6 +35,22 @@ export class GameScene extends Phaser.Scene {
     this.phaseId = Number(data.phaseId || 1);
     this.phaseData = getPhaseById(this.phaseId);
     this.isPaused = false;
+    this.runState = {
+      score: 0,
+      combo: 1,
+      comboTimer: 0,
+      maxCombo: 1,
+      coins: 0,
+      gems: 0,
+      kills: 0,
+      burningKills: 0,
+      stealthKills: 0,
+      enemyKills: 0,
+      wave: 1,
+      freezeTimer: 0,
+      tookHullDamage: false,
+      usedTimeFreeze: false
+    };
   }
 
   create() {
@@ -49,7 +69,11 @@ export class GameScene extends Phaser.Scene {
     this.inputSystem = new InputSystem(this, state.settings);
     this.vfx = new VFXSystem(this, state.settings.graphicsQuality);
     this.meteorGroup = this.physics.add.group();
+    this.enemyGroup = this.physics.add.group();
     this.playerBullets = this.physics.add.group();
+    this.enemyBullets = this.physics.add.group();
+    this.powerUpGroup = this.physics.add.group();
+    this.collectibleGroup = this.physics.add.group();
     this.weaponSystem = new WeaponSystem(this, state);
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
@@ -99,22 +123,59 @@ export class GameScene extends Phaser.Scene {
       this.destroyMeteor(meteor, false);
     });
 
+    this.physics.add.overlap(this.player, this.enemyGroup, (_player, enemy) => {
+      if (!enemy.active || this.player.invulnTimer > 0 || this.player.aegisTimer > 0) return;
+      this.applyPlayerDamage(enemy.damage || 22);
+      this.destroyEnemy(enemy);
+    });
+
+    this.physics.add.overlap(this.player, this.enemyBullets, (_player, bullet) => {
+      if (!bullet.active) return;
+      this.applyPlayerDamage(bullet.damage || 14);
+      bullet.destroy();
+    });
+
+    this.physics.add.overlap(this.playerBullets, this.enemyGroup, (bullet, enemy) => {
+      if (!bullet.active || !enemy.active) return;
+      if (bullet.hitIds?.has(enemy)) return;
+      bullet.hitIds?.add(enemy);
+      const dmg = Math.round(bullet.damage);
+      this.vfx?.spawnHitSpark(bullet.x, bullet.y, COLORS.purpleHex);
+      this.spawnFloatingText(enemy.x, enemy.y - 18, `-${dmg}`, COLORS.amberCss);
+      if (enemy.takeDamage(dmg)) {
+        this.destroyEnemy(enemy);
+      }
+      if (bullet.pierceLeft > 0) bullet.pierceLeft -= 1;
+      else bullet.destroy();
+    });
+
+    this.physics.add.overlap(this.player, this.powerUpGroup, (_player, pu) => {
+      if (!pu.active) return;
+      this.applyPowerUp(pu);
+    });
+
+    this.physics.add.overlap(this.player, this.collectibleGroup, (_player, item) => {
+      if (!item.active) return;
+      if (item.kind === 'gem') {
+        this.runState.gems += item.value;
+        this.spawnFloatingText(item.x, item.y, `+${item.value} GEM`, COLORS.purpleCss);
+      } else {
+        this.runState.coins += item.value;
+        this.spawnFloatingText(item.x, item.y, `+${item.value}C`, COLORS.amberCss);
+      }
+      gameAudio.playCoin();
+      item.destroy();
+    });
+
     const modeTitle =
       this.mode === 'endless'
         ? 'ENDLESS SURVIVAL'
         : `PHASE ${this.phaseData.id}: ${this.phaseData.name.toUpperCase()}`;
 
-    this.add
-      .text(24, 20, modeTitle, {
-        fontFamily: 'Orbitron, Segoe UI, sans-serif',
-        fontSize: '16px',
-        fontStyle: 'bold',
-        color: COLORS.cyanCss
-      })
-      .setDepth(DEPTH.HUD);
+    this.hud = new HudOverlay(this, modeTitle);
 
     const exitHint = this.add
-      .text(width - 24, 20, '[ESC] MENU', {
+      .text(width - 24, 20, '[ESC] PAUSE', {
         fontFamily: 'Consolas, monospace',
         fontSize: '14px',
         color: COLORS.amberCss
@@ -123,14 +184,17 @@ export class GameScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .setDepth(DEPTH.HUD);
 
-    exitHint.on('pointerdown', () => {
-      gameAudio.startMusic('menu');
-      this.scene.start('MenuScene');
-    });
+    exitHint.on('pointerdown', () => this.openPause());
 
     if (!gameAudio.muted) {
       gameAudio.startMusic('combat');
     }
+  }
+
+  openPause() {
+    if (this.scene.isActive('PauseScene')) return;
+    this.scene.pause();
+    this.scene.launch('PauseScene');
   }
 
   update(_time, delta) {
@@ -138,30 +202,110 @@ export class GameScene extends Phaser.Scene {
     const input = this.inputSystem.readFrameInput(this.player);
 
     if (input.pauseTriggered) {
-      gameAudio.startMusic('menu');
-      this.scene.start('MenuScene');
+      this.openPause();
       return;
     }
 
     this.updateBackdrop?.(dt, 1.35);
+    if (this.runState.freezeTimer > 0) {
+      this.runState.freezeTimer = Math.max(0, this.runState.freezeTimer - dt);
+    }
+    if (this.runState.comboTimer > 0) {
+      this.runState.comboTimer -= dt;
+      if (this.runState.comboTimer <= 0) {
+        this.runState.combo = 1;
+      }
+    }
 
     if (this.player) {
       this.player.updateMovement(input.moveX, input.moveY, dt);
+      if (input.specialTriggered && this.player.specialCooldown <= 0) {
+        this.triggerShipSpecial();
+      }
       if (input.weaponCycle !== 0) {
         this.weaponSystem.cycle(input.weaponCycle);
         this.refreshWeaponHud();
-      } else if (input.weaponSlot >= 0) {
-        if (this.weaponSystem.selectSlot(input.weaponSlot)) {
-          this.refreshWeaponHud();
-        }
+      } else if (input.weaponSlot >= 0 && this.weaponSystem.selectSlot(input.weaponSlot)) {
+        this.refreshWeaponHud();
       }
       this.weaponSystem.update(dt, this.player, input.firing);
+      this.hud?.update(this.player, this.runState);
     }
 
-    const targets = this.meteorGroup.getChildren();
+    const frozen = this.runState.freezeTimer > 0;
+    const targets = [...this.meteorGroup.getChildren(), ...this.enemyGroup.getChildren()];
     this.playerBullets.getChildren().forEach((b) => b.tick?.(dt, targets));
-    this.spawnSystem?.update(dt, false);
-    targets.forEach((m) => m.tick?.(dt, false));
+    this.enemyBullets.getChildren().forEach((b) => b.tick?.(dt * (frozen ? 0.25 : 1), []));
+    this.spawnSystem?.update(dt, frozen);
+    this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, frozen));
+    this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, frozen));
+    this.powerUpGroup.getChildren().forEach((p) => p.tick?.(dt));
+    this.collectibleGroup.getChildren().forEach((c) => c.tick?.(dt, this.player));
+  }
+
+  applyPowerUp(pu) {
+    const type = pu.powerType;
+    const label = pu.spec.label;
+    pu.destroy();
+    gameAudio.playPowerUp();
+    this.spawnFloatingText(this.player.x, this.player.y - 36, label, COLORS.emeraldCss);
+
+    if (type === 'shield') {
+      this.player.shield = Math.min(this.player.maxShield, this.player.shield + 50);
+    } else if (type === 'repair') {
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
+    } else if (type === 'rapid') {
+      this.player.rapidFireTimer = 7;
+    } else if (type === 'overdrive') {
+      this.player.overdriveTimer = 6;
+    } else if (type === 'freeze') {
+      this.runState.freezeTimer = 5;
+      this.runState.usedTimeFreeze = true;
+    } else if (type === 'magnet') {
+      this.player.magnetTimer = 9;
+    }
+  }
+
+  triggerShipSpecial() {
+    const spec = this.player.shipDef.special;
+    this.player.specialCooldown = spec.cooldown;
+    gameAudio.playPowerUp();
+    this.spawnFloatingText(this.player.x, this.player.y - 40, spec.name.toUpperCase(), COLORS.purpleCss);
+
+    if (spec.id === 'overdrive') {
+      this.player.overdriveTimer = 4.5;
+    } else if (spec.id === 'aegis_dome') {
+      this.player.aegisTimer = 5;
+      this.player.shield = this.player.maxShield;
+    } else if (spec.id === 'time_freeze') {
+      this.runState.freezeTimer = 4.5;
+      this.runState.usedTimeFreeze = true;
+    } else if (spec.id === 'hydra_salvo') {
+      for (let i = 0; i < 12; i += 1) {
+        const ang = -Math.PI + (i / 11) * Math.PI;
+        this.playerBullets.add(
+          new Projectile(this.scene ?? this, this.player.x, this.player.y - 16, 'proj_plasma', {
+            vx: Math.cos(ang) * 620,
+            vy: Math.sin(ang) * 620,
+            speed: 620,
+            damage: 45,
+            homing: true
+          })
+        );
+      }
+    } else {
+      // Radial EMP / Solar Nova / Void Purge / Cosmic Judgment shockwave
+      this.vfx?.spawnExplosion(this.player.x, this.player.y, { color: COLORS.purpleHex, scale: 3.2, count: 24 });
+      if (spec.id === 'void_rift' || spec.id === 'cosmic_judgment') {
+        this.player.shield = this.player.maxShield;
+      }
+      this.meteorGroup.getChildren().forEach((m) => {
+        if (m.active && m.takeDamage(140)) this.destroyMeteor(m, false);
+      });
+      this.enemyGroup.getChildren().forEach((e) => {
+        if (e.active && e.takeDamage(140)) this.destroyEnemy(e);
+      });
+    }
   }
 
   refreshWeaponHud() {
@@ -178,6 +322,9 @@ export class GameScene extends Phaser.Scene {
       this.player.shield -= absorbed;
       remaining -= absorbed;
     }
+    if (remaining > 0) {
+      this.runState.tookHullDamage = true;
+    }
     this.player.hp = Math.max(0, this.player.hp - remaining);
     this.player.invulnTimer = 0.85;
     this.player.shieldRegenDelay = 3.5;
@@ -185,6 +332,38 @@ export class GameScene extends Phaser.Scene {
     if (storage.getState().settings.screenShake) {
       this.cameras.main.shake(150, 0.008);
     }
+    if (this.player.hp <= 0) {
+      this.handleGameOver();
+    }
+  }
+
+  handleGameOver() {
+    const s = storage.getState();
+    s.currencies.coins += this.runState.coins;
+    s.currencies.gems += this.runState.gems;
+    s.stats.coinsCollected = (s.stats.coinsCollected || 0) + this.runState.coins;
+    s.stats.gemsCollected = (s.stats.gemsCollected || 0) + this.runState.gems;
+    s.stats.highestCombo = Math.max(s.stats.highestCombo || 0, this.runState.maxCombo);
+    s.stats.bestScore = Math.max(s.stats.bestScore || 0, this.runState.score);
+    s.stats.totalRuns = (s.stats.totalRuns || 0) + 1;
+    if (this.mode === 'endless') {
+      s.stats.endlessBestScore = Math.max(s.stats.endlessBestScore || 0, this.runState.score);
+      s.stats.endlessBestWave = Math.max(s.stats.endlessBestWave || 0, this.runState.wave);
+    }
+    storage.recordLeaderboardScore({
+      score: this.runState.score,
+      mode: this.mode.toUpperCase(),
+      phase: this.mode === 'endless' ? this.runState.wave : this.phaseId,
+      shipId: s.selectedShipId
+    });
+    this.scene.start('GameOverScene', {
+      mode: this.mode,
+      phaseId: this.phaseId,
+      score: this.runState.score,
+      kills: this.runState.kills,
+      coins: this.runState.coins,
+      gems: this.runState.gems
+    });
   }
 
   spawnFloatingText(x, y, label, color = COLORS.textPrimary) {
@@ -229,10 +408,25 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  registerScoreKill(baseScore) {
+    this.runState.kills += 1;
+    this.runState.combo = Math.min(10, this.runState.combo + 1);
+    this.runState.comboTimer = 3.2;
+    this.runState.maxCombo = Math.max(this.runState.maxCombo, this.runState.combo);
+    const earned = Math.round(baseScore * this.runState.combo);
+    this.runState.score += earned;
+    this.spawnSystem.waveKills += 1;
+    return earned;
+  }
+
   destroyMeteor(meteor, splitAllowed = true) {
     if (!meteor || !meteor.active) return;
     const { x, y, tier, meteorType, spec } = meteor;
     meteor.destroy();
+    if (meteorType === 'burning') this.runState.burningKills += 1;
+    const earned = this.registerScoreKill(spec.score);
+    const s = storage.getState();
+    s.stats.meteorsDestroyed = (s.stats.meteorsDestroyed || 0) + 1;
     const colorMap = {
       burning: COLORS.amberHex,
       frozen: 0x7dd3fc,
@@ -249,9 +443,17 @@ export class GameScene extends Phaser.Scene {
     if (storage.getState().settings.screenShake && tier >= 2) {
       this.cameras.main.shake(90, tier === 3 ? 0.006 : 0.003);
     }
-    this.spawnFloatingText(x, y, `+${spec.score}`, spec.isRare ? COLORS.amberCss : COLORS.emeraldCss);
+    this.spawnFloatingText(x, y, `+${earned}`, spec.isRare ? COLORS.amberCss : COLORS.emeraldCss);
 
-    if (splitAllowed && tier > 1) {
+    if (spec.isRare || Math.random() < 0.14) {
+      this.powerUpGroup?.add(new PowerUp(this, x, y));
+    }
+    this.collectibleGroup?.add(new Collectible(this, x, y, 'coin', spec.coins || 5));
+    if (spec.isRare || Math.random() < 0.08) {
+      this.collectibleGroup?.add(new Collectible(this, x + 14, y - 6, 'gem', 1));
+    }
+
+      if (splitAllowed && tier > 1) {
       for (const side of [-1, 1]) {
         this.spawnSystem.spawnMeteor({
           x: x + side * 14,
@@ -262,6 +464,24 @@ export class GameScene extends Phaser.Scene {
           vy: 145 + Math.random() * 65
         });
       }
+    }
+  }
+
+  destroyEnemy(enemy) {
+    if (!enemy || !enemy.active) return;
+    const { x, y, spec, enemyType } = enemy;
+    enemy.destroy();
+    this.runState.enemyKills += 1;
+    if (enemyType === 'stealth') this.runState.stealthKills += 1;
+    const earned = this.registerScoreKill(spec.score);
+    const s = storage.getState();
+    s.stats.enemiesDestroyed = (s.stats.enemiesDestroyed || 0) + 1;
+    this.vfx?.spawnExplosion(x, y, { color: COLORS.crimsonHex, secondary: COLORS.amberHex, scale: 1.05, count: 16 });
+    gameAudio.playExplosion(0.95);
+    this.spawnFloatingText(x, y, `+${earned}`, COLORS.amberCss);
+    this.collectibleGroup?.add(new Collectible(this, x, y, 'coin', spec.coins || 10));
+    if (Math.random() < 0.16) {
+      this.collectibleGroup?.add(new Collectible(this, x - 10, y, 'gem', 1));
     }
   }
 }

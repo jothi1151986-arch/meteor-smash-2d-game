@@ -8,9 +8,26 @@ import { HowToPlayScene } from './scenes/HowToPlayScene.js';
 import { HangarScene } from './scenes/HangarScene.js';
 import { LevelSelectScene } from './scenes/LevelSelectScene.js';
 import { GameScene } from './scenes/GameScene.js';
+import { PauseScene } from './scenes/PauseScene.js';
+import { GameOverScene } from './scenes/GameOverScene.js';
+import { LeaderboardScene } from './scenes/LeaderboardScene.js';
+import { ArmoryScene } from './scenes/ArmoryScene.js';
 
 export function launchGame() {
-  const scenes = [BootScene, PreloadScene, MenuScene, SettingsScene, HowToPlayScene, HangarScene, LevelSelectScene, GameScene];
+  const scenes = [
+    BootScene,
+    PreloadScene,
+    MenuScene,
+    SettingsScene,
+    HowToPlayScene,
+    HangarScene,
+    ArmoryScene,
+    LevelSelectScene,
+    GameScene,
+    PauseScene,
+    GameOverScene,
+    LeaderboardScene
+  ];
   return new Phaser.Game(createGameConfig(scenes));
 }
 
