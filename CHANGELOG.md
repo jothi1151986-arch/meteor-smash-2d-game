@@ -34,3 +34,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added Sector II hazards (Phases 6–10) including toxic nebula spore clouds, gravity surge currents, and active black hole gravity wells (`src/systems/HazardSystem.js`).
 - Added Sector III hazards (Phases 11–15) including telegraphed plasma arcs, cyber matrix pulse lanes, quantum rift portals, and supernova heat flares.
 - Added Sector IV hazards (Phases 16–20) including crystal shard storms and twin singularities in Cosmic Destiny, plus full 20-phase validation tests.
+- Implemented multi-phase `Boss` battle system (`src/entities/Boss.js`) for Phases 5, 10, 15, and 20 with rage phase, barrage/spiral/fleet patterns, and boss health HUD.

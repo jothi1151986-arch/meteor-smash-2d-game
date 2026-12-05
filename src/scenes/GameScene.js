@@ -4,6 +4,7 @@ import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
 import { PowerUp } from '../entities/PowerUp.js';
 import { Collectible } from '../entities/Collectible.js';
+import { Boss } from '../entities/Boss.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
@@ -78,6 +79,7 @@ export class GameScene extends Phaser.Scene {
     this.enemyBullets = this.physics.add.group();
     this.powerUpGroup = this.physics.add.group();
     this.collectibleGroup = this.physics.add.group();
+    this.bossGroup = this.physics.add.group();
     this.weaponSystem = new WeaponSystem(this, state);
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
@@ -171,6 +173,23 @@ export class GameScene extends Phaser.Scene {
       item.destroy();
     });
 
+    this.physics.add.overlap(this.playerBullets, this.bossGroup, (bullet, boss) => {
+      if (!bullet.active || !boss.active) return;
+      if (bullet.hitIds?.has(boss)) return;
+      bullet.hitIds?.add(boss);
+      const dmg = Math.round(bullet.damage);
+      this.vfx?.spawnHitSpark(bullet.x, bullet.y, COLORS.crimsonHex);
+      if (boss.takeDamage(dmg)) {
+        this.defeatBoss(boss);
+      }
+      if (bullet.pierceLeft > 0) bullet.pierceLeft -= 1;
+      else bullet.destroy();
+    });
+
+    this.physics.add.overlap(this.player, this.bossGroup, () => {
+      this.applyPlayerDamage(24);
+    });
+
     const modeTitle =
       this.mode === 'endless'
         ? 'ENDLESS SURVIVAL'
@@ -262,13 +281,18 @@ export class GameScene extends Phaser.Scene {
     }
 
     const frozen = this.runState.freezeTimer > 0;
-    const targets = [...this.meteorGroup.getChildren(), ...this.enemyGroup.getChildren()];
+    const targets = [
+      ...this.meteorGroup.getChildren(),
+      ...this.enemyGroup.getChildren(),
+      ...this.bossGroup.getChildren()
+    ];
     this.playerBullets.getChildren().forEach((b) => b.tick?.(dt, targets));
     this.enemyBullets.getChildren().forEach((b) => b.tick?.(dt * (frozen ? 0.25 : 1), []));
     this.spawnSystem?.update(dt, frozen);
     this.hazardSystem?.update(dt, this.player, frozen);
     this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, frozen));
     this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, frozen));
+    this.bossGroup.getChildren().forEach((boss) => boss.tick?.(dt, this.player, frozen));
     this.powerUpGroup.getChildren().forEach((p) => p.tick?.(dt));
     this.collectibleGroup.getChildren().forEach((c) => c.tick?.(dt, this.player));
     this.checkWaveProgression();
@@ -296,13 +320,45 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    if (this.phaseData.boss && !this.spawnSystem.bossSpawned && typeof this.spawnPhaseBoss === 'function') {
+    if (this.phaseData.boss && !this.spawnSystem.bossSpawned) {
       this.spawnPhaseBoss();
       return;
     }
 
     if (!this.phaseCompleted && (!this.activeBoss || !this.activeBoss.active)) {
       this.completeCampaignPhase();
+    }
+  }
+
+  spawnPhaseBoss() {
+    this.spawnSystem.bossSpawned = true;
+    this.showBanner(`WARNING: ${this.phaseData.boss.name} APPROACHING!`);
+    gameAudio.playBossWarning();
+    if (!gameAudio.muted) gameAudio.startMusic('boss');
+    this.activeBoss = new Boss(this, this.phaseData.boss);
+    this.bossGroup.add(this.activeBoss);
+  }
+
+  defeatBoss(boss) {
+    if (!boss || !boss.active) return;
+    const { x, y } = boss;
+    boss.destroy();
+    this.activeBoss = null;
+    this.vfx?.spawnExplosion(x, y, { color: COLORS.amberHex, secondary: COLORS.crimsonHex, scale: 2.6, count: 28 });
+    gameAudio.playExplosion(1.6);
+    if (storage.getState().settings.screenShake) {
+      this.cameras.main.shake(320, 0.012);
+    }
+    this.runState.score += 2500;
+    this.runState.coins += 120;
+    this.runState.gems += 4;
+    const s = storage.getState();
+    s.stats.bossesDefeated = (s.stats.bossesDefeated || 0) + 1;
+
+    if (this.mode === 'campaign' && !this.phaseCompleted) {
+      this.time.delayedCall(900, () => {
+        if (this.scene.isActive()) this.completeCampaignPhase();
+      });
     }
   }
 

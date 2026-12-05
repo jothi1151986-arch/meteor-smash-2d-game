@@ -42,7 +42,7 @@
 - [x] 27. Develop Phase 6–10 (Toxic Nebula to Darkness Overlord).
 - [x] 28. Develop Phase 11–15 (Plasma Dimension to Alien Emperor).
 - [x] 29. Develop Phase 16–20 (Crystal Universe to Cosmic Destiny).
-- [ ] 30. Implement boss battle system.
+- [x] 30. Implement boss battle system.
 
 ### Stage 6 – Polish and Release
 - [ ] 31. Add background music and sound effects.
