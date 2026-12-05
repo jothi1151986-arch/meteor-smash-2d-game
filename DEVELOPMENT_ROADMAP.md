@@ -19,7 +19,7 @@
 - [x] 10. Develop level selection interface.
 
 ### Stage 3 – Core Gameplay
-- [ ] 11. Implement spaceship movement.
+- [x] 11. Implement spaceship movement.
 - [ ] 12. Add keyboard and touch controls.
 - [ ] 13. Develop meteor spawning system.
 - [ ] 14. Implement meteor collision detection.

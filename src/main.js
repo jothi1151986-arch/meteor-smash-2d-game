@@ -7,9 +7,10 @@ import { SettingsScene } from './scenes/SettingsScene.js';
 import { HowToPlayScene } from './scenes/HowToPlayScene.js';
 import { HangarScene } from './scenes/HangarScene.js';
 import { LevelSelectScene } from './scenes/LevelSelectScene.js';
+import { GameScene } from './scenes/GameScene.js';
 
 export function launchGame() {
-  const scenes = [BootScene, PreloadScene, MenuScene, SettingsScene, HowToPlayScene, HangarScene, LevelSelectScene];
+  const scenes = [BootScene, PreloadScene, MenuScene, SettingsScene, HowToPlayScene, HangarScene, LevelSelectScene, GameScene];
   return new Phaser.Game(createGameConfig(scenes));
 }
 
