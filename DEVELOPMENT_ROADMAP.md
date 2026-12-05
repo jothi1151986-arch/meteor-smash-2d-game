@@ -50,7 +50,7 @@
 - [x] 33. Add endless and survival modes.
 - [x] 34. Optimize performance and fix bugs.
 - [x] 35. Complete testing and documentation.
-- [ ] 36. Prepare GitHub v1.0.0 release.
+- [x] 36. Prepare GitHub v1.0.0 release.
 
 ## 20 Campaign Phases
 

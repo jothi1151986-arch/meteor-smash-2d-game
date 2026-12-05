@@ -1,6 +1,6 @@
 {
   "name": "meteor-smash-2d-game",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "METEOR SMASH — 2D Space Action / Arcade / Survival game powered by Phaser 3 and Vite.",
