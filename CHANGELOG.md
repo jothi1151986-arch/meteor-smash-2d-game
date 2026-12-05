@@ -14,3 +14,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Implemented futuristic `MenuScene` (`src/scenes/MenuScene.js`) with galaxy backdrop, floating logo, active ship preview, campaign/endless/hangar/armory/meta navigation, and currency telemetry.
 - Added `SettingsScene` (`src/scenes/SettingsScene.js`) with audio sliders, mute, auto-fire, mouse-follow, quality presets, fullscreen, and save reset, plus `HowToPlayScene` (`src/scenes/HowToPlayScene.js`).
 - Added 8 unlockable/upgradeable spaceships (`src/data/ships.js`) and `HangarScene` (`src/scenes/HangarScene.js`) with live stat previews and special abilities.
+- Added all 20 campaign phases (`src/data/phases.js`) and `LevelSelectScene` (`src/scenes/LevelSelectScene.js`) with sector navigation, boss indicators, and secret mission tracking.

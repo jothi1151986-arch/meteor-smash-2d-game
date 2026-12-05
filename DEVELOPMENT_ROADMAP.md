@@ -16,7 +16,7 @@
 - [x] 07. Create futuristic main menu.
 - [x] 08. Implement game settings interface.
 - [x] 09. Create spaceship selection screen.
-- [ ] 10. Develop level selection interface.
+- [x] 10. Develop level selection interface.
 
 ### Stage 3 – Core Gameplay
 - [ ] 11. Implement spaceship movement.
