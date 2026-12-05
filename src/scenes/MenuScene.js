@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH, GAME_INFO } from '../config/constants.js';
 import { storage } from '../systems/StorageSystem.js';
 import { AudioSystem } from '../systems/AudioSystem.js';
+import { ensureDailyMission } from '../systems/MissionSystem.js';
 import { createNeonButton, createPanelCard, createSpaceBackdrop } from '../ui/NeonUI.js';
 
 export const gameAudio = new AudioSystem(storage);
@@ -154,6 +155,16 @@ export class MenuScene extends Phaser.Scene {
       fontSize: '13px',
       audio: gameAudio
     });
+
+    const dm = ensureDailyMission(storage);
+    this.add
+      .text(width / 2, height - 74, `DAILY: ${dm.title.toUpperCase()} (${dm.progress}/${dm.target})  •  ENDLESS BEST: WAVE ${state.stats.endlessBestWave || 0}`, {
+        fontFamily: 'Consolas, monospace',
+        fontSize: '13px',
+        color: COLORS.emeraldCss
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.HUD);
 
     // Status Toast
     this.toastText = this.add

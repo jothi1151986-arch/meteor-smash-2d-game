@@ -47,7 +47,7 @@
 ### Stage 6 – Polish and Release
 - [x] 31. Add background music and sound effects.
 - [x] 32. Implement save and load functionality.
-- [ ] 33. Add endless and survival modes.
+- [x] 33. Add endless and survival modes.
 - [ ] 34. Optimize performance and fix bugs.
 - [ ] 35. Complete testing and documentation.
 - [ ] 36. Prepare GitHub v1.0.0 release.

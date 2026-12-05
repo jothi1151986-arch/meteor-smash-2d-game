@@ -316,7 +316,15 @@ export class GameScene extends Phaser.Scene {
       this.runState.wave = this.spawnSystem.wave;
       this.spawnSystem.waveKills = 0;
       this.spawnSystem.waveTargetKills = 14 + this.spawnSystem.wave * 3;
-      this.showBanner(`ENDLESS WAVE ${this.runState.wave}!`);
+      this.runState.coins += 50;
+      this.runState.gems += this.runState.wave % 3 === 0 ? 1 : 0;
+      this.player.shield = Math.min(this.player.maxShield, this.player.shield + 20);
+      recordDailyMissionProgress(storage, 'wave', 1);
+      gameAudio.playWaveClear();
+      this.showBanner(`ENDLESS WAVE ${this.runState.wave}! (+50 COINS)`);
+      if (this.runState.wave % 5 === 0 && !this.activeBoss) {
+        this.spawnEndlessBoss(this.runState.wave);
+      }
       return;
     }
 
@@ -349,6 +357,22 @@ export class GameScene extends Phaser.Scene {
     this.bossGroup.add(this.activeBoss);
   }
 
+  spawnEndlessBoss(wave) {
+    const bosses = [
+      { id: 'boss_asteroid_king', name: 'ENDLESS ASTEROID KING', texture: 'boss_asteroid_king', hp: 1400, pattern: 'meteor_barrage' },
+      { id: 'boss_darkness_overlord', name: 'ENDLESS OVERLORD', texture: 'boss_darkness_overlord', hp: 2200, pattern: 'void_spiral' },
+      { id: 'boss_alien_emperor', name: 'ENDLESS EMPEROR', texture: 'boss_alien_emperor', hp: 3100, pattern: 'imperial_fleet' },
+      { id: 'boss_cosmic_destiny', name: 'ENDLESS OMEGA', texture: 'boss_cosmic_destiny', hp: 4200, pattern: 'omega_cataclysm' }
+    ];
+    const base = bosses[Math.floor((wave / 5 - 1) % bosses.length)];
+    const scaled = { ...base, hp: Math.round(base.hp * (1 + (wave - 5) * 0.08)) };
+    this.showBanner(`ENDLESS BOSS: ${scaled.name}!`);
+    gameAudio.playBossWarning();
+    if (!gameAudio.muted) gameAudio.startMusic('boss');
+    this.activeBoss = new Boss(this, scaled);
+    this.bossGroup.add(this.activeBoss);
+  }
+
   defeatBoss(boss) {
     if (!boss || !boss.active) return;
     const { x, y } = boss;
@@ -365,7 +389,9 @@ export class GameScene extends Phaser.Scene {
     const s = storage.getState();
     s.stats.bossesDefeated = (s.stats.bossesDefeated || 0) + 1;
 
-    if (this.mode === 'campaign' && !this.phaseCompleted) {
+    if (this.mode === 'endless' && !gameAudio.muted) {
+      gameAudio.startMusic('combat');
+    } else if (this.mode === 'campaign' && !this.phaseCompleted) {
       this.time.delayedCall(900, () => {
         if (this.scene.isActive()) this.completeCampaignPhase();
       });

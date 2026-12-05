@@ -65,7 +65,10 @@ export class SpawnSystem {
 
   spawnMeteor(overrides = {}) {
     const { width } = this.scene.scale;
-    const pool = this.phaseData.meteors || ['stone', 'iron'];
+    const endlessPool = ['stone', 'iron', 'crystal', 'burning', 'frozen', 'rare'];
+    const pool = this.mode === 'endless'
+      ? endlessPool.slice(0, Math.min(endlessPool.length, 2 + Math.floor(this.wave / 2)))
+      : this.phaseData.meteors || ['stone', 'iron'];
     const type = overrides.type || pool[Math.floor(Math.random() * pool.length)];
     const tier = overrides.tier || (Math.random() < 0.28 ? 3 : Math.random() < 0.65 ? 2 : 1);
     const x = overrides.x !== undefined ? overrides.x : 60 + Math.random() * (width - 120);
@@ -85,7 +88,10 @@ export class SpawnSystem {
 
   spawnEnemy(typeOverride = null) {
     const { width } = this.scene.scale;
-    const pool = this.phaseData.enemies || ['scout'];
+    const endlessEnemies = ['scout', 'interceptor', 'bomber', 'sniper', 'carrier', 'stealth'];
+    const pool = this.mode === 'endless'
+      ? endlessEnemies.slice(0, Math.min(endlessEnemies.length, 1 + Math.floor(this.wave / 2)))
+      : this.phaseData.enemies || ['scout'];
     const type = typeOverride || pool[Math.floor(Math.random() * pool.length)];
     const x = 80 + Math.random() * (width - 160);
     const enemy = new Enemy(this.scene, x, -45, type, this.getPhaseScale());
