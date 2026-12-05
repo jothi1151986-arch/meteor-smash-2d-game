@@ -49,30 +49,30 @@
 - [x] 32. Implement save and load functionality.
 - [x] 33. Add endless and survival modes.
 - [x] 34. Optimize performance and fix bugs.
-- [ ] 35. Complete testing and documentation.
+- [x] 35. Complete testing and documentation.
 - [ ] 36. Prepare GitHub v1.0.0 release.
 
 ## 20 Campaign Phases
 
 | # | Phase Name | Status |
 | --- | --- | --- |
-| 1 | Asteroid Valley | Planned |
-| 2 | Meteor Storm | Planned |
-| 3 | Burning Galaxy | Planned |
-| 4 | Frozen Cosmos | Planned |
-| 5 | Asteroid King (Boss) | Planned |
-| 6 | Toxic Nebula | Planned |
-| 7 | Gravity Chaos | Planned |
-| 8 | Alien Territory | Planned |
-| 9 | Black Hole Zone | Planned |
-| 10 | Darkness Overlord (Boss) | Planned |
-| 11 | Plasma Dimension | Planned |
-| 12 | Cyber Galaxy | Planned |
-| 13 | Quantum Rift | Planned |
-| 14 | Supernova Apocalypse | Planned |
-| 15 | Alien Emperor (Boss) | Planned |
-| 16 | Crystal Universe | Planned |
-| 17 | Dimension Breaker | Planned |
-| 18 | Galactic Armageddon | Planned |
-| 19 | The Final Frontier | Planned |
-| 20 | Cosmic Destiny (Final Boss) | Planned |
+| 1 | Asteroid Valley | Complete |
+| 2 | Meteor Storm | Complete |
+| 3 | Burning Galaxy | Complete |
+| 4 | Frozen Cosmos | Complete |
+| 5 | Asteroid King (Boss) | Complete |
+| 6 | Toxic Nebula | Complete |
+| 7 | Gravity Chaos | Complete |
+| 8 | Alien Territory | Complete |
+| 9 | Black Hole Zone | Complete |
+| 10 | Darkness Overlord (Boss) | Complete |
+| 11 | Plasma Dimension | Complete |
+| 12 | Cyber Galaxy | Complete |
+| 13 | Quantum Rift | Complete |
+| 14 | Supernova Apocalypse | Complete |
+| 15 | Alien Emperor (Boss) | Complete |
+| 16 | Crystal Universe | Complete |
+| 17 | Dimension Breaker | Complete |
+| 18 | Galactic Armageddon | Complete |
+| 19 | The Final Frontier | Complete |
+| 20 | Cosmic Destiny (Final Boss) | Complete |

@@ -39,3 +39,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added full Save/Load progression integration (`src/data/achievements.js`, `src/systems/MissionSystem.js`, `src/scenes/AchievementsScene.js`) with 8 unlockable achievements and daily mission rewards.
 - Enhanced Endless Survival Mode (`src/systems/SpawnSystem.js`, `src/scenes/GameScene.js`) with progressive meteor/enemy pools, wave survival bonuses, and Endless Boss encounters every 5 waves.
 - Hardened performance and lifecycle cleanup: entity spawn caps, `hydra_salvo` scene context fix, splash AOE damage against enemies/bosses, focus-loss input reset, and `GameScene` shutdown cleanup.
+- Completed documentation (`README.md`, `CONTRIBUTING.md`, `DEVELOPMENT_ROADMAP.md`) and full automated + browser QA suite.
