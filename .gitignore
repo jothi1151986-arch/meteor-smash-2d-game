@@ -7,9 +7,18 @@ desktop.ini
 .vscode/
 .idea/
 
+# Dependencies & Build
+node_modules/
+dist/
+.vite/
+coverage/
+
 # Logs & temporary files
 *.log
 npm-debug.log*
 tmp/
 temp/
+test-results/
+playwright-report/
 .env
+.env.*
