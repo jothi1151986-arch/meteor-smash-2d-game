@@ -46,7 +46,7 @@
 
 ### Stage 6 – Polish and Release
 - [x] 31. Add background music and sound effects.
-- [ ] 32. Implement save and load functionality.
+- [x] 32. Implement save and load functionality.
 - [ ] 33. Add endless and survival modes.
 - [ ] 34. Optimize performance and fix bugs.
 - [ ] 35. Complete testing and documentation.

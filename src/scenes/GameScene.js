@@ -13,6 +13,8 @@ import { VFXSystem } from '../systems/VFXSystem.js';
 import { HazardSystem } from '../systems/HazardSystem.js';
 import { HudOverlay } from '../ui/HudOverlay.js';
 import { Projectile } from '../entities/Projectile.js';
+import { evaluateAchievements } from '../data/achievements.js';
+import { recordDailyMissionProgress } from '../systems/MissionSystem.js';
 import { gameAudio } from './MenuScene.js';
 import { createSpaceBackdrop } from '../ui/NeonUI.js';
 
@@ -322,6 +324,7 @@ export class GameScene extends Phaser.Scene {
       this.spawnSystem.wave += 1;
       this.runState.wave = this.spawnSystem.wave;
       this.spawnSystem.waveKills = 0;
+      recordDailyMissionProgress(storage, 'wave', 1);
       gameAudio.playWaveClear();
       this.showBanner(`WAVE ${this.runState.wave} / ${this.phaseData.waves}`);
       return;
@@ -446,6 +449,9 @@ export class GameScene extends Phaser.Scene {
       phase: this.phaseId,
       shipId: s.selectedShipId
     });
+    recordDailyMissionProgress(storage, 'wave', 1);
+    if (this.runState.coins > 0) recordDailyMissionProgress(storage, 'coin', this.runState.coins);
+    evaluateAchievements(storage);
 
     this.hazardSystem?.destroy();
     this.scene.start('VictoryScene', {
@@ -575,6 +581,8 @@ export class GameScene extends Phaser.Scene {
       phase: this.mode === 'endless' ? this.runState.wave : this.phaseId,
       shipId: s.selectedShipId
     });
+    if (this.runState.coins > 0) recordDailyMissionProgress(storage, 'coin', this.runState.coins);
+    evaluateAchievements(storage);
     this.scene.start('GameOverScene', {
       mode: this.mode,
       phaseId: this.phaseId,
@@ -646,6 +654,7 @@ export class GameScene extends Phaser.Scene {
     const earned = this.registerScoreKill(spec.score);
     const s = storage.getState();
     s.stats.meteorsDestroyed = (s.stats.meteorsDestroyed || 0) + 1;
+    recordDailyMissionProgress(storage, 'meteor', 1);
     const colorMap = {
       burning: COLORS.amberHex,
       frozen: 0x7dd3fc,
@@ -695,6 +704,7 @@ export class GameScene extends Phaser.Scene {
     const earned = this.registerScoreKill(spec.score);
     const s = storage.getState();
     s.stats.enemiesDestroyed = (s.stats.enemiesDestroyed || 0) + 1;
+    recordDailyMissionProgress(storage, 'enemy', 1);
     this.vfx?.spawnExplosion(x, y, { color: COLORS.crimsonHex, secondary: COLORS.amberHex, scale: 1.05, count: 16 });
     gameAudio.playExplosion(0.95);
     this.spawnFloatingText(x, y, `+${earned}`, COLORS.amberCss);

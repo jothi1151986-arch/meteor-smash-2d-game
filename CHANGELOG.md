@@ -36,3 +36,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added Sector IV hazards (Phases 16–20) including crystal shard storms and twin singularities in Cosmic Destiny, plus full 20-phase validation tests.
 - Implemented multi-phase `Boss` battle system (`src/entities/Boss.js`) for Phases 5, 10, 15, and 20 with rage phase, barrage/spiral/fleet patterns, and boss health HUD.
 - Expanded `AudioSystem` (`src/systems/AudioSystem.js`) with special ability, wave clear, and achievement chimes plus gameplay unlock hooks.
+- Added full Save/Load progression integration (`src/data/achievements.js`, `src/systems/MissionSystem.js`, `src/scenes/AchievementsScene.js`) with 8 unlockable achievements and daily mission rewards.

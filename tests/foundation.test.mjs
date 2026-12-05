@@ -7,6 +7,8 @@ import { SHIPS, getShipEffectiveStats } from '../src/data/ships.js';
 import { CAMPAIGN_PHASES, getPhaseById } from '../src/data/phases.js';
 import { WEAPONS, getWeaponStats } from '../src/data/weapons.js';
 import { unlockOrEquipShip, upgradeShipStat, unlockOrEquipWeapon, upgradeWeaponLevel } from '../src/systems/UpgradeSystem.js';
+import { ACHIEVEMENTS, evaluateAchievements } from '../src/data/achievements.js';
+import { ensureDailyMission, recordDailyMissionProgress, claimDailyMissionReward } from '../src/systems/MissionSystem.js';
 
 function makeMemoryBackend() {
   const store = new Map();
@@ -108,4 +110,22 @@ test('UpgradeSystem unlocks and upgrades ships and weapons safely', () => {
   const upgWep = upgradeWeaponLevel(s, 'plasma_cannon');
   assert.equal(upgWep.ok, true);
   assert.equal(upgWep.level, 2);
+});
+
+test('Achievements and Daily Missions save, progress, and reward properly', () => {
+  assert.equal(ACHIEVEMENTS.length, 8);
+  const s = new StorageSystem(makeMemoryBackend());
+  s.getState().stats.meteorsDestroyed = 100;
+  s.getState().stats.bossesDefeated = 1;
+  const unlocked = evaluateAchievements(s);
+  assert.ok(unlocked.some((a) => a.id === 'first_meteor_destroyed'));
+  assert.ok(unlocked.some((a) => a.id === 'meteor_hunter'));
+  assert.ok(unlocked.some((a) => a.id === 'boss_slayer'));
+
+  const dm = ensureDailyMission(s, new Date('2026-12-05T12:00:00Z'));
+  const updated = recordDailyMissionProgress(s, dm.eventType, dm.target);
+  assert.equal(updated.completed, true);
+  const claim = claimDailyMissionReward(s);
+  assert.equal(claim.ok, true);
+  assert.equal(claim.status.claimed, true);
 });
