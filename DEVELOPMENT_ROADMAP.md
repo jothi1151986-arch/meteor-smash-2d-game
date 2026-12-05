@@ -7,7 +7,7 @@
 ### Stage 1 – Foundation
 - [x] 01. Initialize Meteor Smash project.
 - [x] 02. Configure Vite development environment.
-- [ ] 03. Install and configure Phaser 3.
+- [x] 03. Install and configure Phaser 3.
 - [ ] 04. Create project folder architecture.
 - [ ] 05. Create initial game configuration.
 
