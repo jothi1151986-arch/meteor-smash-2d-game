@@ -45,7 +45,7 @@
 - [x] 30. Implement boss battle system.
 
 ### Stage 6 – Polish and Release
-- [ ] 31. Add background music and sound effects.
+- [x] 31. Add background music and sound effects.
 - [ ] 32. Implement save and load functionality.
 - [ ] 33. Add endless and survival modes.
 - [ ] 34. Optimize performance and fix bugs.

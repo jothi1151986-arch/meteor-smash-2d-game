@@ -230,6 +230,12 @@ export class GameScene extends Phaser.Scene {
     if (!gameAudio.muted) {
       gameAudio.startMusic('combat');
     }
+    this.input.once('pointerdown', async () => {
+      const ok = await gameAudio.unlock();
+      if (ok && !gameAudio.muted) {
+        gameAudio.startMusic(this.activeBoss ? 'boss' : 'combat');
+      }
+    });
   }
 
   showBanner(msg) {
@@ -316,6 +322,7 @@ export class GameScene extends Phaser.Scene {
       this.spawnSystem.wave += 1;
       this.runState.wave = this.spawnSystem.wave;
       this.spawnSystem.waveKills = 0;
+      gameAudio.playWaveClear();
       this.showBanner(`WAVE ${this.runState.wave} / ${this.phaseData.waves}`);
       return;
     }
@@ -481,7 +488,7 @@ export class GameScene extends Phaser.Scene {
   triggerShipSpecial() {
     const spec = this.player.shipDef.special;
     this.player.specialCooldown = spec.cooldown;
-    gameAudio.playPowerUp();
+    gameAudio.playSpecial();
     this.spawnFloatingText(this.player.x, this.player.y - 40, spec.name.toUpperCase(), COLORS.purpleCss);
 
     if (spec.id === 'overdrive') {

@@ -172,6 +172,23 @@ export class AudioSystem {
     });
   }
 
+  playSpecial() {
+    this.playTone({ freq: 220, endFreq: 880, duration: 0.28, type: 'sawtooth', volume: 0.14 });
+    this.playTone({ freq: 440, endFreq: 1320, duration: 0.3, type: 'triangle', volume: 0.12, delay: 0.05 });
+  }
+
+  playWaveClear() {
+    [440, 554.37, 659.25].forEach((f, idx) => {
+      this.playTone({ freq: f, duration: 0.16, type: 'triangle', volume: 0.12, delay: idx * 0.08 });
+    });
+  }
+
+  playAchievement() {
+    [587.33, 880, 1174.66].forEach((f, idx) => {
+      this.playTone({ freq: f, duration: 0.2, type: 'sine', volume: 0.15, delay: idx * 0.09 });
+    });
+  }
+
   startMusic(mode = 'menu') {
     if (!this.ctx || this.ctx.state !== 'running') return;
     if (this.musicMode === mode && this.musicTimer !== null) return;
