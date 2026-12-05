@@ -23,7 +23,7 @@
 - [x] 12. Add keyboard and touch controls.
 - [x] 13. Develop meteor spawning system.
 - [x] 14. Implement meteor collision detection.
-- [ ] 15. Add shooting mechanics.
+- [x] 15. Add shooting mechanics.
 - [ ] 16. Create weapon switching system.
 - [ ] 17. Implement meteor destruction effects.
 - [ ] 18. Add explosion and particle animations.

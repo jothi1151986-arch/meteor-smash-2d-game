@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH } from '../config/constants.js';
 import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
+import { Projectile } from '../entities/Projectile.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
@@ -46,7 +47,25 @@ export class GameScene extends Phaser.Scene {
     this.player = new Player(this, width / 2, height * 0.82, state);
     this.inputSystem = new InputSystem(this, state.settings);
     this.meteorGroup = this.physics.add.group();
+    this.playerBullets = this.physics.add.group();
+    this.fireCooldown = 0;
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
+
+    this.physics.add.overlap(this.playerBullets, this.meteorGroup, (bullet, meteor) => {
+      if (!bullet.active || !meteor.active) return;
+      if (bullet.hitIds?.has(meteor)) return;
+      bullet.hitIds?.add(meteor);
+
+      const dmg = bullet.damage * (bullet.meteorBonus || 1);
+      if (meteor.takeDamage(dmg)) {
+        this.destroyMeteor(meteor, true);
+      }
+      if (bullet.pierceLeft > 0) {
+        bullet.pierceLeft -= 1;
+      } else {
+        bullet.destroy();
+      }
+    });
 
     this.physics.add.overlap(this.player, this.meteorGroup, (_player, meteor) => {
       if (!meteor.active || this.player.invulnTimer > 0 || this.player.aegisTimer > 0) {
@@ -104,10 +123,21 @@ export class GameScene extends Phaser.Scene {
 
     if (this.player) {
       this.player.updateMovement(input.moveX, input.moveY, dt);
+      this.fireCooldown = Math.max(0, this.fireCooldown - dt);
+      if (input.firing && this.fireCooldown <= 0) {
+        this.fireCooldown = 0.18;
+        const shot = new Projectile(this, this.player.x, this.player.y - 26, 'proj_laser', {
+          damage: 22 * this.player.stats.damageMul
+        });
+        this.playerBullets.add(shot);
+        gameAudio.playLaser(1);
+      }
     }
 
+    const targets = this.meteorGroup.getChildren();
+    this.playerBullets.getChildren().forEach((b) => b.tick?.(dt, targets));
     this.spawnSystem?.update(dt, false);
-    this.meteorGroup?.getChildren().forEach((m) => m.tick?.(dt, false));
+    targets.forEach((m) => m.tick?.(dt, false));
   }
 
   applyPlayerDamage(amount) {
