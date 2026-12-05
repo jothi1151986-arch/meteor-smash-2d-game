@@ -8,3 +8,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Initialized Vite + Phaser 3 project manifest (`package.json`), `.gitignore` build exclusions, and development roadmap tracking.
 - Configured Vite bundler (`vite.config.js`), responsive HTML5 viewport (`index.html`), and futuristic dark-space CSS shell (`style.css`).
 - Installed Phaser 3 (`phaser`) and configured `createGameConfig`, `BootScene`, and Arcade Physics runtime (`src/config/gameConfig.js`, `src/main.js`).
+- Organized modular Phaser 3 directory architecture (`src/config`, `src/data`, `src/entities`, `src/scenes`, `src/systems`, `src/ui`, `docs/ARCHITECTURE.md`) and removed legacy vanilla modules on `develop`.
