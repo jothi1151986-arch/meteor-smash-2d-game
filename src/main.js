@@ -10,6 +10,7 @@ import { LevelSelectScene } from './scenes/LevelSelectScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
 import { GameOverScene } from './scenes/GameOverScene.js';
+import { VictoryScene } from './scenes/VictoryScene.js';
 import { LeaderboardScene } from './scenes/LeaderboardScene.js';
 import { ArmoryScene } from './scenes/ArmoryScene.js';
 
@@ -26,6 +27,7 @@ export function launchGame() {
     GameScene,
     PauseScene,
     GameOverScene,
+    VictoryScene,
     LeaderboardScene
   ];
   return new Phaser.Game(createGameConfig(scenes));

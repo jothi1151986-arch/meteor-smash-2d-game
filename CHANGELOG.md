@@ -30,3 +30,8 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added combo multiplier scoring system (`registerScoreKill`) and `LeaderboardScene` (`src/scenes/LeaderboardScene.js`) displaying Top 10 runs and career stats.
 - Extracted `UpgradeSystem` (`src/systems/UpgradeSystem.js`) for ship/weapon unlocks and stat upgrades, integrated with `HangarScene` and unit tests.
 - Implemented `ArmoryScene` (`src/scenes/ArmoryScene.js`) weapon upgrade shop for unlocking, equipping, and upgrading all 10 weapons up to Lv.5.
+- Implemented campaign wave/phase progression, `VictoryScene` (`src/scenes/VictoryScene.js`), secret mission rewards, and Sector I hazards (Phases 1–5) in `HazardSystem`.
+- Added Sector II hazards (Phases 6–10) including toxic nebula spore clouds, gravity surge currents, and active black hole gravity wells (`src/systems/HazardSystem.js`).
+- Added Sector III hazards (Phases 11–15) including telegraphed plasma arcs, cyber matrix pulse lanes, quantum rift portals, and supernova heat flares.
+- Added Sector IV hazards (Phases 16–20) including crystal shard storms and twin singularities in Cosmic Destiny, plus full 20-phase validation tests.
+- Implemented multi-phase `Boss` battle system (`src/entities/Boss.js`) for Phases 5, 10, 15, and 20 with rage phase, barrage/spiral/fleet patterns, and boss health HUD.

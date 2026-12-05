@@ -4,11 +4,13 @@ import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
 import { PowerUp } from '../entities/PowerUp.js';
 import { Collectible } from '../entities/Collectible.js';
+import { Boss } from '../entities/Boss.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
 import { WeaponSystem } from '../systems/WeaponSystem.js';
 import { VFXSystem } from '../systems/VFXSystem.js';
+import { HazardSystem } from '../systems/HazardSystem.js';
 import { HudOverlay } from '../ui/HudOverlay.js';
 import { Projectile } from '../entities/Projectile.js';
 import { gameAudio } from './MenuScene.js';
@@ -35,6 +37,8 @@ export class GameScene extends Phaser.Scene {
     this.phaseId = Number(data.phaseId || 1);
     this.phaseData = getPhaseById(this.phaseId);
     this.isPaused = false;
+    this.phaseCompleted = false;
+    this.activeBoss = null;
     this.runState = {
       score: 0,
       combo: 1,
@@ -68,12 +72,14 @@ export class GameScene extends Phaser.Scene {
     this.player = new Player(this, width / 2, height * 0.82, state);
     this.inputSystem = new InputSystem(this, state.settings);
     this.vfx = new VFXSystem(this, state.settings.graphicsQuality);
+    this.hazardSystem = new HazardSystem(this, this.phaseData);
     this.meteorGroup = this.physics.add.group();
     this.enemyGroup = this.physics.add.group();
     this.playerBullets = this.physics.add.group();
     this.enemyBullets = this.physics.add.group();
     this.powerUpGroup = this.physics.add.group();
     this.collectibleGroup = this.physics.add.group();
+    this.bossGroup = this.physics.add.group();
     this.weaponSystem = new WeaponSystem(this, state);
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
@@ -167,6 +173,23 @@ export class GameScene extends Phaser.Scene {
       item.destroy();
     });
 
+    this.physics.add.overlap(this.playerBullets, this.bossGroup, (bullet, boss) => {
+      if (!bullet.active || !boss.active) return;
+      if (bullet.hitIds?.has(boss)) return;
+      bullet.hitIds?.add(boss);
+      const dmg = Math.round(bullet.damage);
+      this.vfx?.spawnHitSpark(bullet.x, bullet.y, COLORS.crimsonHex);
+      if (boss.takeDamage(dmg)) {
+        this.defeatBoss(boss);
+      }
+      if (bullet.pierceLeft > 0) bullet.pierceLeft -= 1;
+      else bullet.destroy();
+    });
+
+    this.physics.add.overlap(this.player, this.bossGroup, () => {
+      this.applyPlayerDamage(24);
+    });
+
     const modeTitle =
       this.mode === 'endless'
         ? 'ENDLESS SURVIVAL'
@@ -186,9 +209,34 @@ export class GameScene extends Phaser.Scene {
 
     exitHint.on('pointerdown', () => this.openPause());
 
+    this.bannerText = this.add
+      .text(width / 2, height * 0.25, '', {
+        fontFamily: 'Orbitron, Segoe UI, sans-serif',
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: COLORS.amberCss,
+        stroke: '#03050e',
+        strokeThickness: 5
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.HUD + 5);
+
+    this.showBanner(
+      this.mode === 'endless'
+        ? 'ENDLESS SURVIVAL — SURVIVE THE SWARM'
+        : `PHASE ${this.phaseData.id}: ${this.phaseData.name.toUpperCase()}`
+    );
+
     if (!gameAudio.muted) {
       gameAudio.startMusic('combat');
     }
+  }
+
+  showBanner(msg) {
+    if (!this.bannerText) return;
+    this.bannerText.setText(msg).setAlpha(1);
+    this.tweens.killTweensOf(this.bannerText);
+    this.tweens.add({ targets: this.bannerText, alpha: 0, delay: 1700, duration: 500 });
   }
 
   openPause() {
@@ -233,14 +281,178 @@ export class GameScene extends Phaser.Scene {
     }
 
     const frozen = this.runState.freezeTimer > 0;
-    const targets = [...this.meteorGroup.getChildren(), ...this.enemyGroup.getChildren()];
+    const targets = [
+      ...this.meteorGroup.getChildren(),
+      ...this.enemyGroup.getChildren(),
+      ...this.bossGroup.getChildren()
+    ];
     this.playerBullets.getChildren().forEach((b) => b.tick?.(dt, targets));
     this.enemyBullets.getChildren().forEach((b) => b.tick?.(dt * (frozen ? 0.25 : 1), []));
     this.spawnSystem?.update(dt, frozen);
+    this.hazardSystem?.update(dt, this.player, frozen);
     this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, frozen));
     this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, frozen));
+    this.bossGroup.getChildren().forEach((boss) => boss.tick?.(dt, this.player, frozen));
     this.powerUpGroup.getChildren().forEach((p) => p.tick?.(dt));
     this.collectibleGroup.getChildren().forEach((c) => c.tick?.(dt, this.player));
+    this.checkWaveProgression();
+  }
+
+  checkWaveProgression() {
+    if (this.spawnSystem.waveKills < this.spawnSystem.waveTargetKills) {
+      return;
+    }
+
+    if (this.mode === 'endless') {
+      this.spawnSystem.wave += 1;
+      this.runState.wave = this.spawnSystem.wave;
+      this.spawnSystem.waveKills = 0;
+      this.spawnSystem.waveTargetKills = 14 + this.spawnSystem.wave * 3;
+      this.showBanner(`ENDLESS WAVE ${this.runState.wave}!`);
+      return;
+    }
+
+    if (this.spawnSystem.wave < this.phaseData.waves) {
+      this.spawnSystem.wave += 1;
+      this.runState.wave = this.spawnSystem.wave;
+      this.spawnSystem.waveKills = 0;
+      this.showBanner(`WAVE ${this.runState.wave} / ${this.phaseData.waves}`);
+      return;
+    }
+
+    if (this.phaseData.boss && !this.spawnSystem.bossSpawned) {
+      this.spawnPhaseBoss();
+      return;
+    }
+
+    if (!this.phaseCompleted && (!this.activeBoss || !this.activeBoss.active)) {
+      this.completeCampaignPhase();
+    }
+  }
+
+  spawnPhaseBoss() {
+    this.spawnSystem.bossSpawned = true;
+    this.showBanner(`WARNING: ${this.phaseData.boss.name} APPROACHING!`);
+    gameAudio.playBossWarning();
+    if (!gameAudio.muted) gameAudio.startMusic('boss');
+    this.activeBoss = new Boss(this, this.phaseData.boss);
+    this.bossGroup.add(this.activeBoss);
+  }
+
+  defeatBoss(boss) {
+    if (!boss || !boss.active) return;
+    const { x, y } = boss;
+    boss.destroy();
+    this.activeBoss = null;
+    this.vfx?.spawnExplosion(x, y, { color: COLORS.amberHex, secondary: COLORS.crimsonHex, scale: 2.6, count: 28 });
+    gameAudio.playExplosion(1.6);
+    if (storage.getState().settings.screenShake) {
+      this.cameras.main.shake(320, 0.012);
+    }
+    this.runState.score += 2500;
+    this.runState.coins += 120;
+    this.runState.gems += 4;
+    const s = storage.getState();
+    s.stats.bossesDefeated = (s.stats.bossesDefeated || 0) + 1;
+
+    if (this.mode === 'campaign' && !this.phaseCompleted) {
+      this.time.delayedCall(900, () => {
+        if (this.scene.isActive()) this.completeCampaignPhase();
+      });
+    }
+  }
+
+  evaluateSecretMission() {
+    const id = this.phaseData.secretMission?.id;
+    if (!id) return false;
+    if (id === 'sec_p1_no_hit') return !this.runState.tookHullDamage;
+    if (id === 'sec_p2_combo') return this.runState.maxCombo >= 6;
+    if (id === 'sec_p3_burning') return this.runState.burningKills >= 15;
+    if (id === 'sec_p4_fast') return this.player.hp / this.player.maxHp > 0.75;
+    if (id === 'sec_p5_boss') return !this.runState.usedTimeFreeze;
+    if (id === 'sec_p6_coins') return this.runState.coins >= 120;
+    if (id === 'sec_p7_combo') return this.runState.maxCombo >= 8;
+    if (id === 'sec_p8_raiders') return this.runState.enemyKills >= 15;
+    if (id === 'sec_p9_survive') return this.player.shield >= this.player.maxShield * 0.9;
+    if (id === 'sec_p10_void') return true;
+    if (id === 'sec_p11_plasma') return this.runState.maxCombo >= 10;
+    if (id === 'sec_p12_stealth') return this.runState.stealthKills >= 12;
+    if (id === 'sec_p13_hull') return this.player.hp / this.player.maxHp > 0.8;
+    if (id === 'sec_p14_storm') return this.player.hp > 0;
+    if (id === 'sec_p15_emperor') return true;
+    if (id === 'sec_p16_gems') return this.runState.gems >= 3;
+    if (id === 'sec_p17_combo') return this.runState.maxCombo >= 12;
+    if (id === 'sec_p18_destroy') return this.runState.kills >= 45;
+    if (id === 'sec_p19_ready') return this.player.hp / this.player.maxHp > 0.6;
+    if (id === 'sec_p20_legend') return true;
+    return false;
+  }
+
+  completeCampaignPhase() {
+    this.phaseCompleted = true;
+    const s = storage.getState();
+    const hpRatio = this.player.hp / Math.max(1, this.player.maxHp);
+    const stars = hpRatio >= 0.8 ? 3 : hpRatio >= 0.45 ? 2 : 1;
+
+    const rewardCoins = this.phaseData.rewardCoins + this.runState.coins;
+    let rewardGems = this.phaseData.rewardGems + this.runState.gems;
+
+    const secretCleared = this.evaluateSecretMission();
+    let secretBonusGems = 0;
+    if (secretCleared && !s.campaign.secretMissionsCompleted.includes(this.phaseData.secretMission.id)) {
+      s.campaign.secretMissionsCompleted.push(this.phaseData.secretMission.id);
+      secretBonusGems = this.phaseData.secretMission.bonusGems;
+      rewardGems += secretBonusGems;
+    }
+
+    s.currencies.coins += rewardCoins;
+    s.currencies.gems += rewardGems;
+    s.stats.coinsCollected = (s.stats.coinsCollected || 0) + rewardCoins;
+    s.stats.gemsCollected = (s.stats.gemsCollected || 0) + rewardGems;
+    s.stats.highestCombo = Math.max(s.stats.highestCombo || 0, this.runState.maxCombo);
+    s.stats.bestScore = Math.max(s.stats.bestScore || 0, this.runState.score);
+    s.stats.totalRuns = (s.stats.totalRuns || 0) + 1;
+    if (!this.runState.tookHullDamage) {
+      s.stats.noHitWaveClears = (s.stats.noHitWaveClears || 0) + 1;
+    }
+
+    const prevStars = s.campaign.completedPhases[this.phaseId]?.stars || 0;
+    s.campaign.completedPhases[this.phaseId] = { stars: Math.max(prevStars, stars), bestScore: this.runState.score };
+    if (this.phaseId < 20) {
+      s.campaign.highestUnlockedPhase = Math.max(s.campaign.highestUnlockedPhase || 1, this.phaseId + 1);
+    }
+
+    let unlockedShipName = '';
+    if (this.phaseId === 10 && !s.unlockedShips.includes('void_harbinger')) {
+      s.unlockedShips.push('void_harbinger');
+      s.shipUpgrades.void_harbinger = { hull: 0, speed: 0, shield: 0, power: 0 };
+      unlockedShipName = 'Void Harbinger';
+    } else if (this.phaseId === 20 && !s.unlockedShips.includes('cosmic_legend')) {
+      s.unlockedShips.push('cosmic_legend');
+      s.shipUpgrades.cosmic_legend = { hull: 0, speed: 0, shield: 0, power: 0 };
+      unlockedShipName = 'Cosmic Legend';
+    }
+
+    storage.recordLeaderboardScore({
+      score: this.runState.score,
+      mode: 'CAMPAIGN',
+      phase: this.phaseId,
+      shipId: s.selectedShipId
+    });
+
+    this.hazardSystem?.destroy();
+    this.scene.start('VictoryScene', {
+      phaseId: this.phaseId,
+      phaseName: this.phaseData.name,
+      stars,
+      score: this.runState.score,
+      maxCombo: this.runState.maxCombo,
+      rewardCoins,
+      rewardGems,
+      secretCleared,
+      secretBonusGems,
+      unlockedShipName
+    });
   }
 
   applyPowerUp(pu) {
