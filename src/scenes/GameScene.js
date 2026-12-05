@@ -71,10 +71,16 @@ export class GameScene extends Phaser.Scene {
       if (bullet.hitIds?.has(meteor)) return;
       bullet.hitIds?.add(meteor);
 
-      const dmg = bullet.damage * (bullet.meteorBonus || 1);
+      const dmg = Math.round(bullet.damage * (bullet.meteorBonus || 1));
+      this.spawnFloatingText(meteor.x, meteor.y - 16, `-${dmg}`, COLORS.cyanCss);
       if (meteor.takeDamage(dmg)) {
         this.destroyMeteor(meteor, true);
       }
+
+      if (bullet.splashRadius > 0) {
+        this.applySplashDamage(bullet.x, bullet.y, bullet.splashRadius, Math.round(dmg * 0.65), meteor);
+      }
+
       if (bullet.pierceLeft > 0) {
         bullet.pierceLeft -= 1;
       } else {
@@ -178,11 +184,57 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  spawnFloatingText(x, y, label, color = COLORS.textPrimary) {
+    const txt = this.add
+      .text(x, y, label, {
+        fontFamily: 'Consolas, monospace',
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.VFX + 2);
+    this.tweens.add({
+      targets: txt,
+      y: y - 34,
+      alpha: 0,
+      duration: 520,
+      onComplete: () => txt.destroy()
+    });
+  }
+
+  applySplashDamage(cx, cy, radius, damage, ignoreTarget = null) {
+    const ring = this.add
+      .circle(cx, cy, 10, COLORS.amberHex, 0.25)
+      .setStrokeStyle(2.5, COLORS.amberHex, 0.9)
+      .setDepth(DEPTH.VFX);
+    this.tweens.add({
+      targets: ring,
+      radius,
+      alpha: 0,
+      duration: 240,
+      onComplete: () => ring.destroy()
+    });
+
+    this.meteorGroup.getChildren().forEach((m) => {
+      if (!m.active || m === ignoreTarget) return;
+      if (Phaser.Math.Distance.Between(cx, cy, m.x, m.y) <= radius) {
+        if (m.takeDamage(damage)) {
+          this.destroyMeteor(m, true);
+        }
+      }
+    });
+  }
+
   destroyMeteor(meteor, splitAllowed = true) {
     if (!meteor || !meteor.active) return;
-    const { x, y, tier, meteorType } = meteor;
+    const { x, y, tier, meteorType, spec } = meteor;
     meteor.destroy();
     gameAudio.playExplosion(tier * 0.5);
+    if (storage.getState().settings.screenShake && tier >= 2) {
+      this.cameras.main.shake(90, tier === 3 ? 0.006 : 0.003);
+    }
+    this.spawnFloatingText(x, y, `+${spec.score}`, spec.isRare ? COLORS.amberCss : COLORS.emeraldCss);
 
     if (splitAllowed && tier > 1) {
       for (const side of [-1, 1]) {

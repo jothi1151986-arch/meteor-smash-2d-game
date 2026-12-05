@@ -25,7 +25,7 @@
 - [x] 14. Implement meteor collision detection.
 - [x] 15. Add shooting mechanics.
 - [x] 16. Create weapon switching system.
-- [ ] 17. Implement meteor destruction effects.
+- [x] 17. Implement meteor destruction effects.
 - [ ] 18. Add explosion and particle animations.
 
 ### Stage 4 – Game Systems
