@@ -48,6 +48,14 @@ export class GameScene extends Phaser.Scene {
     this.meteorGroup = this.physics.add.group();
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
+    this.physics.add.overlap(this.player, this.meteorGroup, (_player, meteor) => {
+      if (!meteor.active || this.player.invulnTimer > 0 || this.player.aegisTimer > 0) {
+        return;
+      }
+      this.applyPlayerDamage(meteor.damage || 18);
+      this.destroyMeteor(meteor, false);
+    });
+
     const modeTitle =
       this.mode === 'endless'
         ? 'ENDLESS SURVIVAL'
@@ -100,5 +108,42 @@ export class GameScene extends Phaser.Scene {
 
     this.spawnSystem?.update(dt, false);
     this.meteorGroup?.getChildren().forEach((m) => m.tick?.(dt, false));
+  }
+
+  applyPlayerDamage(amount) {
+    if (!this.player || this.player.invulnTimer > 0 || this.player.aegisTimer > 0) return;
+    let remaining = amount;
+    if (this.player.shield > 0) {
+      const absorbed = Math.min(this.player.shield, remaining);
+      this.player.shield -= absorbed;
+      remaining -= absorbed;
+    }
+    this.player.hp = Math.max(0, this.player.hp - remaining);
+    this.player.invulnTimer = 0.85;
+    this.player.shieldRegenDelay = 3.5;
+    gameAudio.playDamage();
+    if (storage.getState().settings.screenShake) {
+      this.cameras.main.shake(150, 0.008);
+    }
+  }
+
+  destroyMeteor(meteor, splitAllowed = true) {
+    if (!meteor || !meteor.active) return;
+    const { x, y, tier, meteorType } = meteor;
+    meteor.destroy();
+    gameAudio.playExplosion(tier * 0.5);
+
+    if (splitAllowed && tier > 1) {
+      for (const side of [-1, 1]) {
+        this.spawnSystem.spawnMeteor({
+          x: x + side * 14,
+          y,
+          type: meteorType,
+          tier: tier - 1,
+          vx: side * (85 + Math.random() * 55),
+          vy: 145 + Math.random() * 65
+        });
+      }
+    }
   }
 }

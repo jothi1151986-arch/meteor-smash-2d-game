@@ -18,3 +18,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Implemented `Player` Arcade Physics entity (`src/entities/Player.js`) with banking tilt, shield aura, and thruster particles, plus `GameScene` (`src/scenes/GameScene.js`).
 - Added unified `InputSystem` (`src/systems/InputSystem.js`) supporting Keyboard (`WASD`/Arrows/1–0/Q–E/Shift/Esc), Mouse-Follow steering, and Touch Virtual Joystick + Special pads.
 - Implemented `Meteor` (`src/entities/Meteor.js`) with 6 elemental types & 3 tiers, plus `SpawnSystem` (`src/systems/SpawnSystem.js`) with wave pacing and meteor storms.
+- Added Arcade Physics meteor collision detection, shield/hull damage handling, and multi-tier meteor splitting (`src/scenes/GameScene.js`).
