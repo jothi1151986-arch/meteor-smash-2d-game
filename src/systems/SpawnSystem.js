@@ -1,4 +1,5 @@
 import { Meteor } from '../entities/Meteor.js';
+import { Enemy } from '../entities/Enemy.js';
 
 /**
  * Manages wave pacing, meteor field spawning, meteor storms, and enemy/boss wave scheduling.
@@ -46,6 +47,13 @@ export class SpawnSystem {
       this.spawnMeteor();
     }
 
+    this.enemyTimer -= dt;
+    const enemyInterval = Math.max(1.1, 3.1 - this.phaseData.id * 0.08 - (this.wave - 1) * 0.14);
+    if (this.enemyTimer <= 0 && !this.bossSpawned) {
+      this.enemyTimer = enemyInterval;
+      this.spawnEnemy();
+    }
+
     if (this.phaseData.hazard === 'meteor_storm') {
       this.stormTimer -= dt;
       if (this.stormTimer <= 0) {
@@ -73,6 +81,16 @@ export class SpawnSystem {
 
     this.scene.meteorGroup?.add(meteor);
     return meteor;
+  }
+
+  spawnEnemy(typeOverride = null) {
+    const { width } = this.scene.scale;
+    const pool = this.phaseData.enemies || ['scout'];
+    const type = typeOverride || pool[Math.floor(Math.random() * pool.length)];
+    const x = 80 + Math.random() * (width - 160);
+    const enemy = new Enemy(this.scene, x, -45, type, this.getPhaseScale());
+    this.scene.enemyGroup?.add(enemy);
+    return enemy;
   }
 
   triggerMeteorStorm() {

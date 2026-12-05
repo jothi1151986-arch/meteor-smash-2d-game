@@ -23,3 +23,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added all 10 unlockable/upgradeable weapons (`src/data/weapons.js`) and `WeaponSystem` (`src/systems/WeaponSystem.js`) with Q/E, 1–0, and touch HUD switching.
 - Implemented meteor destruction effects including floating damage/score popups, splash AOE rings, and impact screen shake (`src/scenes/GameScene.js`).
 - Added `VFXSystem` (`src/systems/VFXSystem.js`) with shockwave rings, multi-color explosion particle bursts, and hit-spark effects.
+- Implemented `Enemy` AI (`src/entities/Enemy.js`) across 6 archetypes (`scout`, `interceptor`, `bomber`, `sniper`, `carrier`, `stealth`) with enemy projectiles and collisions.

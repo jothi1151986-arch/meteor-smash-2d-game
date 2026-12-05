@@ -49,7 +49,9 @@ export class GameScene extends Phaser.Scene {
     this.inputSystem = new InputSystem(this, state.settings);
     this.vfx = new VFXSystem(this, state.settings.graphicsQuality);
     this.meteorGroup = this.physics.add.group();
+    this.enemyGroup = this.physics.add.group();
     this.playerBullets = this.physics.add.group();
+    this.enemyBullets = this.physics.add.group();
     this.weaponSystem = new WeaponSystem(this, state);
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
@@ -97,6 +99,32 @@ export class GameScene extends Phaser.Scene {
       }
       this.applyPlayerDamage(meteor.damage || 18);
       this.destroyMeteor(meteor, false);
+    });
+
+    this.physics.add.overlap(this.player, this.enemyGroup, (_player, enemy) => {
+      if (!enemy.active || this.player.invulnTimer > 0 || this.player.aegisTimer > 0) return;
+      this.applyPlayerDamage(enemy.damage || 22);
+      this.destroyEnemy(enemy);
+    });
+
+    this.physics.add.overlap(this.player, this.enemyBullets, (_player, bullet) => {
+      if (!bullet.active) return;
+      this.applyPlayerDamage(bullet.damage || 14);
+      bullet.destroy();
+    });
+
+    this.physics.add.overlap(this.playerBullets, this.enemyGroup, (bullet, enemy) => {
+      if (!bullet.active || !enemy.active) return;
+      if (bullet.hitIds?.has(enemy)) return;
+      bullet.hitIds?.add(enemy);
+      const dmg = Math.round(bullet.damage);
+      this.vfx?.spawnHitSpark(bullet.x, bullet.y, COLORS.purpleHex);
+      this.spawnFloatingText(enemy.x, enemy.y - 18, `-${dmg}`, COLORS.amberCss);
+      if (enemy.takeDamage(dmg)) {
+        this.destroyEnemy(enemy);
+      }
+      if (bullet.pierceLeft > 0) bullet.pierceLeft -= 1;
+      else bullet.destroy();
     });
 
     const modeTitle =
@@ -158,10 +186,12 @@ export class GameScene extends Phaser.Scene {
       this.weaponSystem.update(dt, this.player, input.firing);
     }
 
-    const targets = this.meteorGroup.getChildren();
+    const targets = [...this.meteorGroup.getChildren(), ...this.enemyGroup.getChildren()];
     this.playerBullets.getChildren().forEach((b) => b.tick?.(dt, targets));
+    this.enemyBullets.getChildren().forEach((b) => b.tick?.(dt, []));
     this.spawnSystem?.update(dt, false);
-    targets.forEach((m) => m.tick?.(dt, false));
+    this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, false));
+    this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, false));
   }
 
   refreshWeaponHud() {
@@ -251,7 +281,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.spawnFloatingText(x, y, `+${spec.score}`, spec.isRare ? COLORS.amberCss : COLORS.emeraldCss);
 
-    if (splitAllowed && tier > 1) {
+      if (splitAllowed && tier > 1) {
       for (const side of [-1, 1]) {
         this.spawnSystem.spawnMeteor({
           x: x + side * 14,
@@ -263,5 +293,14 @@ export class GameScene extends Phaser.Scene {
         });
       }
     }
+  }
+
+  destroyEnemy(enemy) {
+    if (!enemy || !enemy.active) return;
+    const { x, y, spec } = enemy;
+    enemy.destroy();
+    this.vfx?.spawnExplosion(x, y, { color: COLORS.crimsonHex, secondary: COLORS.amberHex, scale: 1.05, count: 16 });
+    gameAudio.playExplosion(0.95);
+    this.spawnFloatingText(x, y, `+${spec.score}`, COLORS.amberCss);
   }
 }
