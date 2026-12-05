@@ -6,6 +6,7 @@ import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
 import { WeaponSystem } from '../systems/WeaponSystem.js';
+import { VFXSystem } from '../systems/VFXSystem.js';
 import { gameAudio } from './MenuScene.js';
 import { createSpaceBackdrop } from '../ui/NeonUI.js';
 
@@ -46,6 +47,7 @@ export class GameScene extends Phaser.Scene {
 
     this.player = new Player(this, width / 2, height * 0.82, state);
     this.inputSystem = new InputSystem(this, state.settings);
+    this.vfx = new VFXSystem(this, state.settings.graphicsQuality);
     this.meteorGroup = this.physics.add.group();
     this.playerBullets = this.physics.add.group();
     this.weaponSystem = new WeaponSystem(this, state);
@@ -72,6 +74,7 @@ export class GameScene extends Phaser.Scene {
       bullet.hitIds?.add(meteor);
 
       const dmg = Math.round(bullet.damage * (bullet.meteorBonus || 1));
+      this.vfx?.spawnHitSpark(bullet.x, bullet.y, COLORS.cyanHex);
       this.spawnFloatingText(meteor.x, meteor.y - 16, `-${dmg}`, COLORS.cyanCss);
       if (meteor.takeDamage(dmg)) {
         this.destroyMeteor(meteor, true);
@@ -230,6 +233,18 @@ export class GameScene extends Phaser.Scene {
     if (!meteor || !meteor.active) return;
     const { x, y, tier, meteorType, spec } = meteor;
     meteor.destroy();
+    const colorMap = {
+      burning: COLORS.amberHex,
+      frozen: 0x7dd3fc,
+      crystal: COLORS.purpleHex,
+      rare: 0xffd700
+    };
+    this.vfx?.spawnExplosion(x, y, {
+      color: colorMap[meteorType] ?? COLORS.cyanHex,
+      secondary: COLORS.purpleHex,
+      scale: tier * 0.45 + 0.35,
+      count: 10 + tier * 4
+    });
     gameAudio.playExplosion(tier * 0.5);
     if (storage.getState().settings.screenShake && tier >= 2) {
       this.cameras.main.shake(90, tier === 3 ? 0.006 : 0.003);

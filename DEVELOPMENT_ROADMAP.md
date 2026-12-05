@@ -26,7 +26,7 @@
 - [x] 15. Add shooting mechanics.
 - [x] 16. Create weapon switching system.
 - [x] 17. Implement meteor destruction effects.
-- [ ] 18. Add explosion and particle animations.
+- [x] 18. Add explosion and particle animations.
 
 ### Stage 4 – Game Systems
 - [ ] 19. Implement enemy spaceship AI.
