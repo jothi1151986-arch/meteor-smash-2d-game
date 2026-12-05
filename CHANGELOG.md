@@ -10,3 +10,8 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Installed Phaser 3 (`phaser`) and configured `createGameConfig`, `BootScene`, and Arcade Physics runtime (`src/config/gameConfig.js`, `src/main.js`).
 - Organized modular Phaser 3 directory architecture (`src/config`, `src/data`, `src/entities`, `src/scenes`, `src/systems`, `src/ui`, `docs/ARCHITECTURE.md`) and removed legacy vanilla modules on `develop`.
 - Added global game constants (`src/config/constants.js`), full `StorageSystem` save/load schema (`src/systems/StorageSystem.js`), procedural `AudioSystem` (`src/systems/AudioSystem.js`), and foundation unit tests (`tests/foundation.test.mjs`).
+- Added procedural `TextureFactory` generating crisp sprites for 8 ships, 6 meteor types, 6 enemies, 4 bosses, projectiles, and pickups (`src/systems/TextureFactory.js`), shared `NeonUI` builders (`src/ui/NeonUI.js`), and animated `PreloadScene` (`src/scenes/PreloadScene.js`).
+- Implemented futuristic `MenuScene` (`src/scenes/MenuScene.js`) with galaxy backdrop, floating logo, active ship preview, campaign/endless/hangar/armory/meta navigation, and currency telemetry.
+- Added `SettingsScene` (`src/scenes/SettingsScene.js`) with audio sliders, mute, auto-fire, mouse-follow, quality presets, fullscreen, and save reset, plus `HowToPlayScene` (`src/scenes/HowToPlayScene.js`).
+- Added 8 unlockable/upgradeable spaceships (`src/data/ships.js`) and `HangarScene` (`src/scenes/HangarScene.js`) with live stat previews and special abilities.
+- Added all 20 campaign phases (`src/data/phases.js`) and `LevelSelectScene` (`src/scenes/LevelSelectScene.js`) with sector navigation, boss indicators, and secret mission tracking.

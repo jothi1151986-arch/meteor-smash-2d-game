@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { GAME_WIDTH, GAME_HEIGHT, DEFAULT_SETTINGS, GAME_INFO } from '../src/config/constants.js';
 import { StorageSystem, createDefaultSave, sanitizeSave } from '../src/systems/StorageSystem.js';
 import { AudioSystem } from '../src/systems/AudioSystem.js';
+import { SHIPS, getShipEffectiveStats } from '../src/data/ships.js';
+import { CAMPAIGN_PHASES, getPhaseById } from '../src/data/phases.js';
 
 function makeMemoryBackend() {
   const store = new Map();
@@ -49,4 +51,17 @@ test('AudioSystem initializes safely without browser AudioContext', () => {
   assert.equal(audio.musicVolume, 0.2);
   assert.equal(audio.sfxVolume, 0.9);
   assert.equal(audio.muted, true);
+});
+
+test('ships and 20 campaign phases catalogs are complete', () => {
+  assert.equal(SHIPS.length, 8);
+  assert.equal(CAMPAIGN_PHASES.length, 20);
+  assert.equal(getPhaseById(5).boss?.id, 'boss_asteroid_king');
+  assert.equal(getPhaseById(20).boss?.id, 'boss_cosmic_destiny');
+
+  const save = createDefaultSave();
+  save.shipUpgrades.nova_interceptor = { hull: 2, speed: 1, shield: 1, power: 2 };
+  const stats = getShipEffectiveStats('nova_interceptor', save);
+  assert.equal(stats.maxHp, 140);
+  assert.equal(stats.maxShield, 75);
 });
