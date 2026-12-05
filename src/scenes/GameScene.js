@@ -3,6 +3,7 @@ import { COLORS, DEPTH } from '../config/constants.js';
 import { getPhaseById } from '../data/phases.js';
 import { Player } from '../entities/Player.js';
 import { PowerUp } from '../entities/PowerUp.js';
+import { Collectible } from '../entities/Collectible.js';
 import { storage } from '../systems/StorageSystem.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { SpawnSystem } from '../systems/SpawnSystem.js';
@@ -72,6 +73,7 @@ export class GameScene extends Phaser.Scene {
     this.playerBullets = this.physics.add.group();
     this.enemyBullets = this.physics.add.group();
     this.powerUpGroup = this.physics.add.group();
+    this.collectibleGroup = this.physics.add.group();
     this.weaponSystem = new WeaponSystem(this, state);
     this.spawnSystem = new SpawnSystem(this, this.phaseData, this.mode);
 
@@ -152,6 +154,19 @@ export class GameScene extends Phaser.Scene {
       this.applyPowerUp(pu);
     });
 
+    this.physics.add.overlap(this.player, this.collectibleGroup, (_player, item) => {
+      if (!item.active) return;
+      if (item.kind === 'gem') {
+        this.runState.gems += item.value;
+        this.spawnFloatingText(item.x, item.y, `+${item.value} GEM`, COLORS.purpleCss);
+      } else {
+        this.runState.coins += item.value;
+        this.spawnFloatingText(item.x, item.y, `+${item.value}C`, COLORS.amberCss);
+      }
+      gameAudio.playCoin();
+      item.destroy();
+    });
+
     const modeTitle =
       this.mode === 'endless'
         ? 'ENDLESS SURVIVAL'
@@ -219,6 +234,7 @@ export class GameScene extends Phaser.Scene {
     this.meteorGroup.getChildren().forEach((m) => m.tick?.(dt, frozen));
     this.enemyGroup.getChildren().forEach((e) => e.tick?.(dt, this.player, frozen));
     this.powerUpGroup.getChildren().forEach((p) => p.tick?.(dt));
+    this.collectibleGroup.getChildren().forEach((c) => c.tick?.(dt, this.player));
   }
 
   applyPowerUp(pu) {
@@ -408,6 +424,10 @@ export class GameScene extends Phaser.Scene {
     if (spec.isRare || Math.random() < 0.14) {
       this.powerUpGroup?.add(new PowerUp(this, x, y));
     }
+    this.collectibleGroup?.add(new Collectible(this, x, y, 'coin', spec.coins || 5));
+    if (spec.isRare || Math.random() < 0.08) {
+      this.collectibleGroup?.add(new Collectible(this, x + 14, y - 6, 'gem', 1));
+    }
 
       if (splitAllowed && tier > 1) {
       for (const side of [-1, 1]) {
@@ -430,5 +450,9 @@ export class GameScene extends Phaser.Scene {
     this.vfx?.spawnExplosion(x, y, { color: COLORS.crimsonHex, secondary: COLORS.amberHex, scale: 1.05, count: 16 });
     gameAudio.playExplosion(0.95);
     this.spawnFloatingText(x, y, `+${spec.score}`, COLORS.amberCss);
+    this.collectibleGroup?.add(new Collectible(this, x, y, 'coin', spec.coins || 10));
+    if (Math.random() < 0.16) {
+      this.collectibleGroup?.add(new Collectible(this, x - 10, y, 'gem', 1));
+    }
   }
 }
