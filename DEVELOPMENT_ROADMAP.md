@@ -34,7 +34,7 @@
 - [x] 21. Create power-up mechanics.
 - [x] 22. Implement coin and gem collection.
 - [x] 23. Add scoring and combo system.
-- [ ] 24. Create spaceship upgrade system.
+- [x] 24. Create spaceship upgrade system.
 - [ ] 25. Implement weapon upgrade shop.
 
 ### Stage 5 – Campaign (20 Phases)

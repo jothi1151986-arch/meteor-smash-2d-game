@@ -28,3 +28,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Added `PowerUp` mechanics (`src/entities/PowerUp.js`) supporting Shield, Repair, Rapid Fire, Overdrive, Time Freeze, and Magnet buffs.
 - Implemented `Collectible` Coin and Cosmic Gem drops (`src/entities/Collectible.js`) with magnetic pickup attraction.
 - Added combo multiplier scoring system (`registerScoreKill`) and `LeaderboardScene` (`src/scenes/LeaderboardScene.js`) displaying Top 10 runs and career stats.
+- Extracted `UpgradeSystem` (`src/systems/UpgradeSystem.js`) for ship/weapon unlocks and stat upgrades, integrated with `HangarScene` and unit tests.
