@@ -1,93 +1,85 @@
-# METEOR SMASH 🚀
+# METEOR SMASH
 
-A complete, futuristic neon 2D space shooter built across 20 structured development phases using **HTML5 Canvas**, **CSS3**, **ES6+ JavaScript**, **LocalStorage**, and the **Web Audio API**.
+> **DESTROY THE METEORS. CONQUER THE GALAXY. BECOME THE LEGEND.**
 
-## Features
+**METEOR SMASH** is a fast-paced 2D Space Action / Arcade / Survival game powered by **Phaser 3**, **Vite**, **HTML5**, **CSS3**, **JavaScript (ES6+)**, and the **Web Audio API**.
 
-- **20-Sector Galaxy Campaign + Survival Mode + Final Galaxy Challenge**
-- **8 Galaxy Environments:** Earth Orbit, Moon Zone, Mars Battlefield, Asteroid Belt, Frozen Galaxy, Lava Planet, Alien Dimension, Dark Nebula
-- **8 Meteor Varieties + Meteor Evolution:** Normal, Giant, Fast, Explosive, Frozen, Armored, Splitting, and Energy Meteors
-- **8 Upgradeable Weapons:** Standard Laser, Plasma Cannon, Triple Laser, Rocket Launcher, Energy Blaster, Lightning Beam, Quantum Laser, Ultimate Galaxy Destroyer
-- **6 Unlockable Spaceships:** Nova Striker, Phantom Interceptor, Titan Vanguard, Solaris Viper, Cryo Valkyrie, Aether Sovereign (each with Hull, Thrusters, and Reactor upgrades)
-- **6 Special Abilities (`1`–`6`):** Energy Shield, Time Freeze, Meteor Storm, EMP Blast, Drone Assistance, Ultimate Explosion
-- **8 Collectible Power-Ups:** Double Damage, Rapid Fire, Shield, Health Recovery, Multi-Shot, Laser Beam, Slow Motion, Magnetic Coin Collection
-- **5 Multi-Phase Boss Battles:** Giant Alien Destroyer, Meteor King, Dark Galaxy Dragon, Cosmic Titan, Final Universe Destroyer
-- **Procedural Web Audio API Sound & Adaptive Space Music**
-- **Achievements, Secret Rewards, Daily Missions & Persistent LocalStorage Saves**
+---
+
+## Key Features
+
+- **20 Unique Campaign Phases:** Progress across 4 Galactic Sectors from *Asteroid Valley* to *Cosmic Destiny*, featuring unique backgrounds, enemy rosters, hazards (meteor storms, cryo drift, toxic spores, gravity surges, black holes, plasma arcs, quantum rifts, supernova heat, crystal shards), secret missions, and star ratings.
+- **4 Multi-Phase Boss Encounters:** Confront *Asteroid King* (Phase 5), *Darkness Overlord* (Phase 10), *Alien Emperor* (Phase 15), and *Omega Destiny* (Phase 20) — plus recurring Endless Bosses!
+- **8 Unlockable & Upgradeable Spaceships:** *Nova Interceptor*, *Cyber Viper*, *Titan Aegis*, *Quantum Phantom*, *Solar Valkyrie*, *Plasma Hydra*, *Void Harbinger* (Hidden), and *Cosmic Legend* (Hidden) — each with a unique Special Ability and 4 upgradeable stats (Hull, Shield, Speed, Power).
+- **10 Distinct Weapons (Lv.1–Lv.5):** *Laser Blaster*, *Plasma Cannon*, *Rocket Launcher*, *Triple Laser*, *Electric Beam*, *Quantum Cannon*, *Energy Bomb*, *Meteor Destroyer*, *Nova Beam*, and *Ultimate Cosmic Weapon*.
+- **Special Mechanics:** Meteor splitting, meteor storms, black hole gravity wells, time freeze, regenerating energy shields, 1x–10x combo multipliers, rare meteor drops, secret missions, and hidden ship unlocks.
+- **Endless Survival Mode, Daily Missions, Achievements & Leaderboard:** Full LocalStorage persistence with corruption recovery, top 10 leaderboard, 8 achievements, and rotating daily objectives.
+- **Procedural Web Audio & Desktop/Mobile Support:** Synthesized SFX and adaptive menu/combat/boss music alongside Keyboard, Mouse-Follow, and Touch Virtual Joystick controls.
+
+---
 
 ## Controls
 
-- **Move:** `WASD` / `Arrow Keys`, Mouse Cursor (Hybrid mode), or On-Screen Touch Joystick
-- **Fire:** `Space` / `Z` / `J` / Left Click (or toggle Auto-Fire in Settings)
-- **Special Abilities:** `1` – `6` or click HUD ability slots
-- **Pause:** `P` or `Escape`
+| Input | Action |
+| --- | --- |
+| `W A S D` / `Arrow Keys` | Pilot spacecraft (8-directional movement) |
+| `Mouse` (when enabled in Settings) | Optional pointer-follow steering + Left Click fire |
+| `Touch Virtual Joystick` | Bottom-left thumbstick on mobile/touchscreens |
+| `Space` / Auto-Fire | Fire active weapon |
+| `Shift` / `F` / Touch `SPEC` | Activate Ship Special Ability |
+| `1–9, 0` or `Q` / `E` | Switch between unlocked weapons |
+| `Esc` / `P` | Pause mission |
 
-## Running Locally
+---
 
-Because the game uses native ES6 modules (`<script type="module">`), serve the folder over a local HTTP server:
+## Installation & Running Locally
 
-```bash
-# Using Python 3
-python -m http.server 8080
+### Prerequisites
+- Node.js v18+ and npm
 
-# Or using Node.js
-npx serve .
-```
-
-Then open `http://localhost:8080` in any modern web browser.
-
-## Running Automated Tests
+### Setup & Run
 
 ```bash
-node tests/game.test.mjs
+git clone https://github.com/jothi1151986-arch/meteor-smash-2d-game.git
+cd meteor-smash-2d-game
+npm install
+npm run dev
 ```
 
-## Project Structure
-
-```text
-meteor-smash-2d-game/
-├── index.html
-├── style.css
-├── README.md
-├── .gitignore
-├── src/
-│   ├── main.js
-│   ├── game.js
-│   ├── player.js
-│   ├── meteor.js
-│   ├── enemies.js
-│   ├── weapons.js
-│   ├── levels.js
-│   ├── collision.js
-│   ├── particles.js
-│   ├── audio.js
-│   ├── powerups.js
-│   ├── bosses.js
-│   ├── achievements.js
-│   ├── storage.js
-│   ├── ships.js
-│   ├── abilities.js
-│   ├── environments.js
-│   └── ui.js
-├── assets/
-│   └── images/
-│       ├── favicon.svg
-│       └── logo.svg
-├── docs/
-│   └── development-phases.md
-└── tests/
-    └── game.test.mjs
-```
-
-## GitHub Release Commands
-
-To initialize a repository and push all phases to GitHub under `meteor-smash-2d-game`:
+### Build & Test
 
 ```bash
-git init
-git branch -M main
-git add .
-git commit -m "Phase 1-20: Complete Meteor Smash 2D Space Shooter"
-git remote add origin https://github.com/<YOUR_USERNAME>/meteor-smash-2d-game.git
-git push -u origin main
+npm test
+npm run build
+npm run preview
 ```
+
+---
+
+## How to Play
+
+1. Launch **Campaign** to progress through all 20 phases or enter **Endless Survival** for escalating waves and bosses.
+2. Collect **Coins** and **Cosmic Gems** dropped by meteors, enemies, bosses, and daily missions.
+3. Visit the **Hangar** to unlock/upgrade spaceships and the **Armory** to unlock/upgrade weapons.
+4. Trigger your **Special Ability** (`Shift`/`F`) during dense meteor storms or boss barrages, and complete **Secret Missions** for bonus Gems.
+
+---
+
+## Technologies Used
+
+- **Phaser 3** (Arcade Physics, Scene Management, Tweens, Procedural Canvas Textures)
+- **Vite** (Development server & optimized production bundling)
+- **HTML5 & CSS3** (Responsive viewport container)
+- **JavaScript ES6+ Modules**
+- **Web Audio API** (Procedural SFX & adaptive music)
+- **LocalStorage** (Validated save/load persistence)
+- **Git & GitHub** (`main`, `develop`, `feature/ui`, `feature/gameplay`, `feature/levels`)
+
+---
+
+## GitHub Repository
+
+- **Repository:** `https://github.com/jothi1151986-arch/meteor-smash-2d-game`
+- **Roadmap:** [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
