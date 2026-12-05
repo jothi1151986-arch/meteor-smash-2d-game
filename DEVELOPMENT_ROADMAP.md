@@ -41,7 +41,7 @@
 - [x] 26. Develop Phase 1–5 (Asteroid Valley to Asteroid King).
 - [x] 27. Develop Phase 6–10 (Toxic Nebula to Darkness Overlord).
 - [x] 28. Develop Phase 11–15 (Plasma Dimension to Alien Emperor).
-- [ ] 29. Develop Phase 16–20 (Crystal Universe to Cosmic Destiny).
+- [x] 29. Develop Phase 16–20 (Crystal Universe to Cosmic Destiny).
 - [ ] 30. Implement boss battle system.
 
 ### Stage 6 – Polish and Release

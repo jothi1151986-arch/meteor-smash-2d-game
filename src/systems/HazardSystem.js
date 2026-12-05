@@ -31,7 +31,14 @@ export class HazardSystem {
       this.scene.showBanner?.('HAZARD: GRAVITY CHAOS SURGES');
     } else if (this.hazard === 'black_hole') {
       this.scene.showBanner?.('HAZARD: BLACK HOLE GRAVITY WELL');
-      this.#spawnBlackHole(width * 0.5, height * 0.34);
+      if (this.phaseData.id >= 20) {
+        this.#spawnBlackHole(width * 0.3, height * 0.34);
+        this.#spawnBlackHole(width * 0.7, height * 0.34);
+      } else {
+        this.#spawnBlackHole(width * 0.5, height * 0.34);
+      }
+    } else if (this.hazard === 'crystal_shards') {
+      this.scene.showBanner?.('HAZARD: CRYSTAL SHARD STORMS');
     } else if (this.hazard === 'plasma_arcs') {
       this.scene.showBanner?.('HAZARD: PLASMA ARC DISCHARGES');
     } else if (this.hazard === 'cyber_grid') {
@@ -77,6 +84,14 @@ export class HazardSystem {
     } else if (this.hazard === 'supernova_heat' && this.timer <= 0) {
       this.timer = 2.0;
       this.#spawnDriftParticle(COLORS.amberHex, 240);
+    } else if (this.hazard === 'crystal_shards' && this.timer <= 0) {
+      this.timer = 3.2;
+      this.scene.spawnSystem?.spawnMeteor({
+        type: 'crystal',
+        tier: 1,
+        vx: (Math.random() - 0.5) * 260,
+        vy: 260
+      });
     }
 
     // Black hole radial gravity well pull

@@ -58,7 +58,17 @@ test('AudioSystem initializes safely without browser AudioContext', () => {
 test('ships and 20 campaign phases catalogs are complete', () => {
   assert.equal(SHIPS.length, 8);
   assert.equal(CAMPAIGN_PHASES.length, 20);
+  for (let id = 1; id <= 20; id += 1) {
+    const p = getPhaseById(id);
+    assert.equal(p.id, id);
+    assert.ok(p.name.length > 0);
+    assert.ok(p.meteors.length > 0);
+    assert.ok(p.enemies.length > 0);
+    assert.ok(p.secretMission?.id);
+  }
   assert.equal(getPhaseById(5).boss?.id, 'boss_asteroid_king');
+  assert.equal(getPhaseById(10).boss?.id, 'boss_darkness_overlord');
+  assert.equal(getPhaseById(15).boss?.id, 'boss_alien_emperor');
   assert.equal(getPhaseById(20).boss?.id, 'boss_cosmic_destiny');
 
   const save = createDefaultSave();
