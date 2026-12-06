@@ -40,3 +40,4 @@ All notable changes to **METEOR SMASH** are documented in this file.
 - Enhanced Endless Survival Mode (`src/systems/SpawnSystem.js`, `src/scenes/GameScene.js`) with progressive meteor/enemy pools, wave survival bonuses, and Endless Boss encounters every 5 waves.
 - Hardened performance and lifecycle cleanup: entity spawn caps, `hydra_salvo` scene context fix, splash AOE damage against enemies/bosses, focus-loss input reset, and `GameScene` shutdown cleanup.
 - Completed documentation (`README.md`, `CONTRIBUTING.md`, `DEVELOPMENT_ROADMAP.md`) and full automated + browser QA suite.
+- Added multi-life respawn system (`3` lives with HUD hearts & 2.4s respawn invulnerability), distinct ringed planets/sector grids per space environment, keyboard focus/pause-resume hardening, Phaser 4 tint-mode/velocity fixes, and Headless Chrome E2E verification.

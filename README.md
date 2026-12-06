@@ -12,7 +12,7 @@
 - **4 Multi-Phase Boss Encounters:** Confront *Asteroid King* (Phase 5), *Darkness Overlord* (Phase 10), *Alien Emperor* (Phase 15), and *Omega Destiny* (Phase 20) — plus recurring Endless Bosses!
 - **8 Unlockable & Upgradeable Spaceships:** *Nova Interceptor*, *Cyber Viper*, *Titan Aegis*, *Quantum Phantom*, *Solar Valkyrie*, *Plasma Hydra*, *Void Harbinger* (Hidden), and *Cosmic Legend* (Hidden) — each with a unique Special Ability and 4 upgradeable stats (Hull, Shield, Speed, Power).
 - **10 Distinct Weapons (Lv.1–Lv.5):** *Laser Blaster*, *Plasma Cannon*, *Rocket Launcher*, *Triple Laser*, *Electric Beam*, *Quantum Cannon*, *Energy Bomb*, *Meteor Destroyer*, *Nova Beam*, and *Ultimate Cosmic Weapon*.
-- **Special Mechanics:** Meteor splitting, meteor storms, black hole gravity wells, time freeze, regenerating energy shields, 1x–10x combo multipliers, rare meteor drops, secret missions, and hidden ship unlocks.
+- **Special Mechanics:** 3-life respawn system with shield/hull recovery, meteor splitting, meteor storms, black hole gravity wells, time freeze, regenerating energy shields, 1x–10x combo multipliers, rare meteor drops, secret missions, and hidden ship unlocks.
 - **Endless Survival Mode, Daily Missions, Achievements & Leaderboard:** Full LocalStorage persistence with corruption recovery, top 10 leaderboard, 8 achievements, and rotating daily objectives.
 - **Procedural Web Audio & Desktop/Mobile Support:** Synthesized SFX and adaptive menu/combat/boss music alongside Keyboard, Mouse-Follow, and Touch Virtual Joystick controls.
 
@@ -73,7 +73,7 @@ npm run preview
 - **JavaScript ES6+ Modules**
 - **Web Audio API** (Procedural SFX & adaptive music)
 - **LocalStorage** (Validated save/load persistence)
-- **Git & GitHub** (`main`, `develop`, `feature/ui`, `feature/gameplay`, `feature/levels`)
+- **Git & GitHub** (`master`, `main`, `develop`, `feature/ui`, `feature/gameplay`, `feature/levels`)
 
 ---
 

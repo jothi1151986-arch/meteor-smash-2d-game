@@ -28,6 +28,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.shield = effective.maxShield;
     this.maxShield = effective.maxShield;
     this.speed = effective.speed;
+    this.lives = 3;
+    this.maxLives = 3;
 
     this.invulnTimer = 0;
     this.shieldRegenDelay = 0;
@@ -124,6 +126,20 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         onComplete: () => thrust.destroy()
       });
     }
+  }
+
+  /**
+   * Restores hull, shield, and grants temporary respawn invulnerability after losing a life.
+   * @param {number} x
+   * @param {number} y
+   */
+  respawn(x, y) {
+    this.setPosition(x, y);
+    this.setVelocity(0, 0);
+    this.hp = this.maxHp;
+    this.shield = this.maxShield;
+    this.invulnTimer = 2.4;
+    this.shieldRegenDelay = 0;
   }
 
   destroy(fromScene) {
