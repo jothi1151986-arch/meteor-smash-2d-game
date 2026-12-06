@@ -68,7 +68,8 @@ export class GameScene extends Phaser.Scene {
       bgHex: this.phaseData.bgHex,
       nebulaA: this.phaseData.nebulaA,
       nebulaB: this.phaseData.nebulaB,
-      speedMul: 1.6
+      speedMul: 1.6,
+      phaseId: this.phaseData.id
     });
 
     this.player = new Player(this, width / 2, height * 0.82, state);
@@ -589,7 +590,20 @@ export class GameScene extends Phaser.Scene {
       this.cameras.main.shake(150, 0.008);
     }
     if (this.player.hp <= 0) {
-      this.handleGameOver();
+      this.player.lives = Math.max(0, (this.player.lives ?? 1) - 1);
+      if (this.player.lives > 0) {
+        this.vfx?.spawnExplosion(this.player.x, this.player.y, {
+          color: COLORS.crimsonHex,
+          secondary: COLORS.amberHex,
+          scale: 1.6,
+          count: 18
+        });
+        gameAudio.playExplosion(1.1);
+        this.player.respawn(this.scale.width / 2, this.scale.height * 0.82);
+        this.showBanner(`HULL BREACHED — ${this.player.lives} ${this.player.lives === 1 ? 'LIFE' : 'LIVES'} LEFT`);
+      } else {
+        this.handleGameOver();
+      }
     }
   }
 

@@ -10,11 +10,34 @@ export function createSpaceBackdrop(scene, theme = {}) {
   const nebulaA = theme.nebulaA ?? COLORS.purpleHex;
   const nebulaB = theme.nebulaB ?? COLORS.cyanHex;
   const speedMul = theme.speedMul ?? 1;
+  const phaseId = Number(theme.phaseId || 0);
 
   scene.cameras.main.setBackgroundColor(bgColor);
 
   const glowA = scene.add.circle(width * 0.22, height * 0.3, 250, nebulaA, 0.1).setDepth(DEPTH.BG_NEBULA);
   const glowB = scene.add.circle(width * 0.78, height * 0.68, 290, nebulaB, 0.09).setDepth(DEPTH.BG_NEBULA);
+
+  // Distinct sector landmarks for multiple space environments
+  let planet = null;
+  let planetRing = null;
+  if (phaseId > 0) {
+    const px = width * (0.16 + ((phaseId * 17) % 68) / 100);
+    const py = height * (0.2 + ((phaseId * 23) % 35) / 100);
+    const radius = 34 + (phaseId % 4) * 10;
+    planet = scene.add.circle(px, py, radius, nebulaA, 0.22).setStrokeStyle(1.5, nebulaB, 0.38).setDepth(DEPTH.BG_NEBULA + 1);
+    if (phaseId % 2 === 1) {
+      planetRing = scene.add
+        .ellipse(px, py, radius * 3.1, radius * 0.75, nebulaB, 0)
+        .setStrokeStyle(1.4, nebulaB, 0.32)
+        .setRotation(-0.32)
+        .setDepth(DEPTH.BG_NEBULA + 1);
+    }
+    if (phaseId >= 11 && phaseId <= 15) {
+      // Cyber / Plasma / Quantum sector grid overlay
+      const grid = scene.add.grid(width / 2, height / 2, width, height, 80, 80, 0x000000, 0, nebulaB, 0.06).setDepth(DEPTH.BG_NEBULA);
+      void grid;
+    }
+  }
 
   const stars = [];
   const layers = [
@@ -43,6 +66,10 @@ export function createSpaceBackdrop(scene, theme = {}) {
     elapsed += dt;
     glowA.x = width * 0.22 + Math.sin(elapsed * 0.28) * 26;
     glowB.y = height * 0.68 + Math.cos(elapsed * 0.22) * 20;
+    if (planet) {
+      planet.y += Math.sin(elapsed * 0.5) * 4 * dt;
+      if (planetRing) planetRing.y = planet.y;
+    }
 
     for (const s of stars) {
       s.sprite.y += s.speed * speedMul * boost * dt;

@@ -130,3 +130,20 @@ test('Achievements and Daily Missions save, progress, and reward properly', () =
   assert.equal(claim.ok, true);
   assert.equal(claim.status.claimed, true);
 });
+
+test('StorageSystem records sorted leaderboard and recovers from corrupt JSON', () => {
+  const backend = makeMemoryBackend();
+  backend.setItem('meteor_smash_phaser_save_v1', '{corrupt-json');
+  const s = new StorageSystem(backend);
+  assert.equal(s.getState().currencies.coins, 150);
+
+  s.recordLeaderboardScore({ score: 500, mode: 'CAMPAIGN', phase: 1 });
+  s.recordLeaderboardScore({ score: 2500, mode: 'ENDLESS', phase: 4 });
+  s.recordLeaderboardScore({ score: 1200, mode: 'CAMPAIGN', phase: 3 });
+
+  const board = s.getState().leaderboard;
+  assert.equal(board.length, 3);
+  assert.equal(board[0].score, 2500);
+  assert.equal(board[1].score, 1200);
+  assert.equal(board[2].score, 500);
+});

@@ -16,6 +16,7 @@ export class HudOverlay {
     this.shBg = scene.add.rectangle(134, 88, 200, 12, 0x0f172a, 0.9).setStrokeStyle(1.5, COLORS.cyanHex, 0.7).setDepth(DEPTH.HUD);
     this.shBar = scene.add.rectangle(36, 88, 196, 8, COLORS.cyanHex, 0.95).setOrigin(0, 0.5).setDepth(DEPTH.HUD + 1);
     this.shLabel = scene.add.text(24, 100, 'SHIELD', { fontFamily: 'Consolas, monospace', fontSize: '11px', color: COLORS.cyanCss }).setDepth(DEPTH.HUD);
+    this.livesText = scene.add.text(24, 118, 'LIVES: ♥ ♥ ♥', { fontFamily: 'Consolas, monospace', fontSize: '13px', fontStyle: 'bold', color: COLORS.crimsonCss }).setDepth(DEPTH.HUD);
 
     // Center: Phase, Wave & Score + Combo
     this.phaseText = scene.add
@@ -89,6 +90,10 @@ export class HudOverlay {
 
     this.shBar.width = 196 * shRatio;
     this.shLabel.setText(`SHIELD ${Math.ceil(player.shield)}/${player.maxShield}`);
+
+    const lives = Math.max(0, player.lives || 0);
+    const maxLives = Math.max(lives, player.maxLives || 3);
+    this.livesText.setText(`LIVES: ${'♥ '.repeat(lives)}${'♡ '.repeat(maxLives - lives)}`.trim());
 
     this.scoreText.setText(`SCORE: ${state.score.toLocaleString()}   |   WAVE ${state.wave}`);
     this.comboText.setText(state.combo > 1 ? `COMBO x${state.combo}` : '');
