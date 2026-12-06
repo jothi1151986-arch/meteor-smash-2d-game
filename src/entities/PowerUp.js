@@ -26,6 +26,7 @@ export class PowerUp extends Phaser.Physics.Arcade.Sprite {
 
     this.powerType = key;
     this.spec = spec;
+    this.velocityApplied = false;
     this.setDepth(DEPTH.PICKUP);
     this.setVelocityY(105);
     this.setCircle(15, 2, 2);
@@ -33,6 +34,10 @@ export class PowerUp extends Phaser.Physics.Arcade.Sprite {
 
   tick(dt) {
     if (!this.active) return;
+    if (!this.velocityApplied && this.body) {
+      this.setVelocityY(105);
+      this.velocityApplied = true;
+    }
     this.angle = Math.sin(this.scene.time.now * 0.005) * 10;
     if (this.y > this.scene.scale.height + 40) {
       this.destroy();

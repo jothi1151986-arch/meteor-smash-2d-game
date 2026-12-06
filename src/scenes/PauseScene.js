@@ -26,9 +26,20 @@ export class PauseScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DEPTH.OVERLAY);
 
+    let resuming = false;
     const resume = () => {
+      if (resuming) return;
+      resuming = true;
       this.scene.stop();
       this.scene.resume('GameScene');
+      const canvas = this.game?.canvas;
+      if (canvas && typeof canvas.focus === 'function') {
+        try {
+          canvas.focus({ preventScroll: true });
+        } catch {
+          canvas.focus();
+        }
+      }
     };
 
     createNeonButton(this, width / 2, height / 2 - 20, 'RESUME MISSION', resume, {
@@ -66,7 +77,14 @@ export class PauseScene extends Phaser.Scene {
       { width: 280, height: 48, accentHex: COLORS.purpleHex, audio: gameAudio }
     ).setDepth(DEPTH.OVERLAY);
 
-    this.input.keyboard.once('keydown-ESC', resume);
-    this.input.keyboard.once('keydown-P', resume);
+    this.time.delayedCall(120, () => {
+      if (!this.scene.isActive()) return;
+      this.input.keyboard.on('keydown-ESC', (event) => {
+        if (!event.repeat) resume();
+      });
+      this.input.keyboard.on('keydown-P', (event) => {
+        if (!event.repeat) resume();
+      });
+    });
   }
 }

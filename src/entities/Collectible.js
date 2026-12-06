@@ -14,13 +14,20 @@ export class Collectible extends Phaser.Physics.Arcade.Sprite {
 
     this.kind = isGem ? 'gem' : 'coin';
     this.value = value;
+    this.initVx = (Math.random() - 0.5) * 70;
+    this.initVy = 95 + Math.random() * 45;
+    this.velocityApplied = false;
     this.setDepth(DEPTH.PICKUP);
     this.setCircle(14, 3, 3);
-    this.setVelocity((Math.random() - 0.5) * 70, 95 + Math.random() * 45);
+    this.setVelocity(this.initVx, this.initVy);
   }
 
   tick(dt, player) {
     if (!this.active) return;
+    if (!this.velocityApplied && this.body) {
+      this.setVelocity(this.initVx, this.initVy);
+      this.velocityApplied = true;
+    }
 
     if (player?.active) {
       const pullRadius = player.magnetTimer > 0 ? 420 : 120;

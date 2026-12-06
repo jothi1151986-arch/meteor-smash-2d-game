@@ -1,6 +1,34 @@
 import Phaser from 'phaser';
 import { COLORS, DEPTH } from '../config/constants.js';
 
+const PREVENT_DEFAULT_CODES = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Space'
+]);
+
+const EDGE_TRACKED_CODES = new Set([
+  'ShiftLeft',
+  'ShiftRight',
+  'KeyF',
+  'KeyQ',
+  'KeyE',
+  'KeyP',
+  'Escape',
+  'Digit1',
+  'Digit2',
+  'Digit3',
+  'Digit4',
+  'Digit5',
+  'Digit6',
+  'Digit7',
+  'Digit8',
+  'Digit9',
+  'Digit0'
+]);
+
 /**
  * Unified Keyboard, Mouse-Follow, and Touch Virtual Joystick InputSystem.
  */
@@ -12,6 +40,9 @@ export class InputSystem {
   constructor(scene, settings = {}) {
     this.scene = scene;
     this.settings = settings;
+
+    this.heldCodes = new Set();
+    this.justPressedCodes = new Set();
 
     this.cursors = scene.input.keyboard.createCursorKeys();
     this.keys = scene.input.keyboard.addKeys({
@@ -38,13 +69,133 @@ export class InputSystem {
       zero: Phaser.Input.Keyboard.KeyCodes.ZERO
     });
 
+    scene.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT,
+      Phaser.Input.Keyboard.KeyCodes.SPACE
+    ]);
+
     this.joystick = { active: false, pointerId: null, x: 0, y: 0, baseX: 118, baseY: scene.scale.height - 118, radius: 52 };
     this.touchFire = false;
     this.touchSpecial = false;
     this.pointerFollowActive = false;
 
+    this.#ensureCanvasFocusable();
     this.#buildTouchUI();
     this.#bindPointers();
+    this.#bindKeyboard();
+    this.#bindSceneLifecycle();
+    this.focusCanvas();
+  }
+
+  #boundKeyDown;
+  #boundKeyUp;
+  #boundBlur;
+  #boundVisibilityChange;
+  #boundCanvasPointerDown;
+  #boundScenePause;
+  #boundSceneResume;
+
+  #ensureCanvasFocusable() {
+    const canvas = this.scene.game?.canvas;
+    if (!canvas) return;
+    if (!canvas.hasAttribute('tabindex')) {
+      canvas.setAttribute('tabindex', '0');
+    }
+    canvas.style.outline = 'none';
+  }
+
+  focusCanvas() {
+    const canvas = this.scene.game?.canvas;
+    if (!canvas || typeof canvas.focus !== 'function') return;
+    try {
+      canvas.focus({ preventScroll: true });
+    } catch {
+      canvas.focus();
+    }
+  }
+
+  resetKeys() {
+    this.heldCodes.clear();
+    this.justPressedCodes.clear();
+    this.joystick.active = false;
+    this.joystick.pointerId = null;
+    this.joystick.x = 0;
+    this.joystick.y = 0;
+    this.touchFire = false;
+    this.touchSpecial = false;
+    this.pointerFollowActive = false;
+    this.joyKnob?.setPosition(this.joystick.baseX, this.joystick.baseY);
+    this.scene.input.keyboard?.resetKeys();
+  }
+
+  #bindKeyboard() {
+    if (typeof window === 'undefined') return;
+
+    this.#boundKeyDown = (event) => {
+      if (!this.scene.scene.isActive() || this.scene.scene.isPaused()) {
+        return;
+      }
+
+      const code = event.code;
+      if (PREVENT_DEFAULT_CODES.has(code)) {
+        event.preventDefault();
+      }
+
+      if (!event.repeat && EDGE_TRACKED_CODES.has(code) && !this.heldCodes.has(code)) {
+        this.justPressedCodes.add(code);
+      }
+      if (code) {
+        this.heldCodes.add(code);
+      }
+    };
+
+    this.#boundKeyUp = (event) => {
+      if (event.code) {
+        this.heldCodes.delete(event.code);
+      }
+    };
+
+    this.#boundBlur = () => {
+      this.resetKeys();
+    };
+
+    this.#boundVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        this.resetKeys();
+      }
+    };
+
+    window.addEventListener('keydown', this.#boundKeyDown, { passive: false });
+    window.addEventListener('keyup', this.#boundKeyUp);
+    window.addEventListener('blur', this.#boundBlur);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.#boundVisibilityChange);
+    }
+
+    const canvas = this.scene.game?.canvas;
+    if (canvas) {
+      this.#boundCanvasPointerDown = () => this.focusCanvas();
+      canvas.addEventListener('pointerdown', this.#boundCanvasPointerDown);
+    }
+  }
+
+  #bindSceneLifecycle() {
+    this.#boundScenePause = () => {
+      this.resetKeys();
+    };
+    this.#boundSceneResume = () => {
+      this.resetKeys();
+      if (this.scene.input.keyboard) {
+        this.scene.input.keyboard.enabled = true;
+      }
+      this.focusCanvas();
+    };
+
+    this.scene.events.on('pause', this.#boundScenePause);
+    this.scene.events.on('resume', this.#boundSceneResume);
   }
 
   #buildTouchUI() {
@@ -85,6 +236,7 @@ export class InputSystem {
 
   #bindPointers() {
     this.scene.input.on('pointerdown', (pointer) => {
+      this.focusCanvas();
       if (pointer.wasTouch) {
         this.touchContainer.setVisible(true);
         if (pointer.x < this.scene.scale.width * 0.55) {
@@ -123,27 +275,23 @@ export class InputSystem {
     this.scene.input.on('gameout', () => {
       this.pointerFollowActive = false;
     });
-
-    this.#boundBlur = () => {
-      this.joystick.active = false;
-      this.joystick.pointerId = null;
-      this.joystick.x = 0;
-      this.joystick.y = 0;
-      this.touchFire = false;
-      this.pointerFollowActive = false;
-      this.joyKnob?.setPosition(this.joystick.baseX, this.joystick.baseY);
-    };
-    if (typeof window !== 'undefined') {
-      window.addEventListener('blur', this.#boundBlur);
-    }
   }
 
-  #boundBlur;
-
   destroy() {
-    if (typeof window !== 'undefined' && this.#boundBlur) {
-      window.removeEventListener('blur', this.#boundBlur);
+    if (typeof window !== 'undefined') {
+      if (this.#boundKeyDown) window.removeEventListener('keydown', this.#boundKeyDown);
+      if (this.#boundKeyUp) window.removeEventListener('keyup', this.#boundKeyUp);
+      if (this.#boundBlur) window.removeEventListener('blur', this.#boundBlur);
     }
+    if (typeof document !== 'undefined' && this.#boundVisibilityChange) {
+      document.removeEventListener('visibilitychange', this.#boundVisibilityChange);
+    }
+    const canvas = this.scene.game?.canvas;
+    if (canvas && this.#boundCanvasPointerDown) {
+      canvas.removeEventListener('pointerdown', this.#boundCanvasPointerDown);
+    }
+    if (this.#boundScenePause) this.scene.events.off('pause', this.#boundScenePause);
+    if (this.#boundSceneResume) this.scene.events.off('resume', this.#boundSceneResume);
   }
 
   #updateJoystick(pointer) {
@@ -162,6 +310,16 @@ export class InputSystem {
     this.joystick.y = dist > 4 ? (Math.sin(angle) * clamped) / maxR : 0;
   }
 
+  #isHeld(code, phaserKey) {
+    return this.heldCodes.has(code) || Boolean(phaserKey?.isDown);
+  }
+
+  #consumeJustPressed(code, phaserKey) {
+    const domHit = this.justPressedCodes.delete(code);
+    const phaserHit = phaserKey ? Phaser.Input.Keyboard.JustDown(phaserKey) : false;
+    return domHit || phaserHit;
+  }
+
   /**
    * Computes current movement vector, firing flag, special trigger, and weapon switch events.
    * @param {Phaser.Physics.Arcade.Sprite} player
@@ -170,10 +328,10 @@ export class InputSystem {
     let moveX = 0;
     let moveY = 0;
 
-    if (this.cursors.left.isDown || this.keys.a.isDown) moveX -= 1;
-    if (this.cursors.right.isDown || this.keys.d.isDown) moveX += 1;
-    if (this.cursors.up.isDown || this.keys.w.isDown) moveY -= 1;
-    if (this.cursors.down.isDown || this.keys.s.isDown) moveY += 1;
+    if (this.#isHeld('ArrowLeft', this.cursors.left) || this.#isHeld('KeyA', this.keys.a)) moveX -= 1;
+    if (this.#isHeld('ArrowRight', this.cursors.right) || this.#isHeld('KeyD', this.keys.d)) moveX += 1;
+    if (this.#isHeld('ArrowUp', this.cursors.up) || this.#isHeld('KeyW', this.keys.w)) moveY -= 1;
+    if (this.#isHeld('ArrowDown', this.cursors.down) || this.#isHeld('KeyS', this.keys.s)) moveY += 1;
 
     if (moveX !== 0 || moveY !== 0) {
       const m = Math.hypot(moveX, moveY);
@@ -197,31 +355,46 @@ export class InputSystem {
     }
 
     const pointerDown = this.scene.input.activePointer?.isDown && !this.scene.input.activePointer?.wasTouch;
-    const firing = Boolean(this.settings.autoFire || this.keys.space.isDown || pointerDown || this.touchFire);
+    const spaceHeld = this.#isHeld('Space', this.keys.space);
+    const firing = Boolean(this.settings.autoFire || spaceHeld || pointerDown || this.touchFire);
 
     const specialTriggered =
-      Phaser.Input.Keyboard.JustDown(this.keys.shift) ||
-      Phaser.Input.Keyboard.JustDown(this.keys.f) ||
+      this.#consumeJustPressed('ShiftLeft', this.keys.shift) ||
+      this.#consumeJustPressed('ShiftRight', null) ||
+      this.#consumeJustPressed('KeyF', this.keys.f) ||
       this.touchSpecial;
     this.touchSpecial = false;
 
     const pauseTriggered =
-      Phaser.Input.Keyboard.JustDown(this.keys.esc) ||
-      Phaser.Input.Keyboard.JustDown(this.keys.p);
+      this.#consumeJustPressed('Escape', this.keys.esc) ||
+      this.#consumeJustPressed('KeyP', this.keys.p);
 
     let weaponCycle = 0;
-    if (Phaser.Input.Keyboard.JustDown(this.keys.q)) weaponCycle = -1;
-    if (Phaser.Input.Keyboard.JustDown(this.keys.e)) weaponCycle = 1;
+    if (this.#consumeJustPressed('KeyQ', this.keys.q)) weaponCycle = -1;
+    if (this.#consumeJustPressed('KeyE', this.keys.e)) weaponCycle = 1;
 
     let weaponSlot = -1;
-    const slotKeys = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'zero'];
-    for (let i = 0; i < slotKeys.length; i += 1) {
-      if (Phaser.Input.Keyboard.JustDown(this.keys[slotKeys[i]])) {
+    const slotPairs = [
+      ['Digit1', 'one'],
+      ['Digit2', 'two'],
+      ['Digit3', 'three'],
+      ['Digit4', 'four'],
+      ['Digit5', 'five'],
+      ['Digit6', 'six'],
+      ['Digit7', 'seven'],
+      ['Digit8', 'eight'],
+      ['Digit9', 'nine'],
+      ['Digit0', 'zero']
+    ];
+    for (let i = 0; i < slotPairs.length; i += 1) {
+      const [code, keyName] = slotPairs[i];
+      if (this.#consumeJustPressed(code, this.keys[keyName])) {
         weaponSlot = i;
         break;
       }
     }
 
+    this.justPressedCodes.clear();
     return { moveX, moveY, firing, specialTriggered, pauseTriggered, weaponCycle, weaponSlot };
   }
 }

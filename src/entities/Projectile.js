@@ -25,12 +25,20 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     const vx = options.vx ?? 0;
     const vy = options.vy ?? (this.isEnemy ? 280 : -this.speed);
+    this.initVx = vx;
+    this.initVy = vy;
+    this.velocityApplied = false;
     this.setVelocity(vx, vy);
     this.setRotation(Math.atan2(vy, vx) + Math.PI / 2);
   }
 
   tick(dt, targets = []) {
     if (!this.active) return;
+
+    if (!this.velocityApplied && this.body) {
+      this.setVelocity(this.initVx, this.initVy);
+      this.velocityApplied = true;
+    }
 
     if (this.homing && !this.isEnemy && targets.length > 0) {
       let nearest = null;

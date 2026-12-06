@@ -122,10 +122,11 @@ test('Achievements and Daily Missions save, progress, and reward properly', () =
   assert.ok(unlocked.some((a) => a.id === 'meteor_hunter'));
   assert.ok(unlocked.some((a) => a.id === 'boss_slayer'));
 
-  const dm = ensureDailyMission(s, new Date('2026-12-05T12:00:00Z'));
-  const updated = recordDailyMissionProgress(s, dm.eventType, dm.target);
+  const testDate = new Date('2026-12-05T12:00:00Z');
+  const dm = ensureDailyMission(s, testDate);
+  const updated = recordDailyMissionProgress(s, dm.eventType, dm.target, testDate);
   assert.equal(updated.completed, true);
-  const claim = claimDailyMissionReward(s);
+  const claim = claimDailyMissionReward(s, testDate);
   assert.equal(claim.ok, true);
   assert.equal(claim.status.claimed, true);
 });
