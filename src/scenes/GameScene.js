@@ -744,14 +744,24 @@ export class GameScene extends Phaser.Scene {
       this.collectibleGroup?.add(new Collectible(this, x + 14, y - 6, 'gem', 1));
     }
 
-      if (splitAllowed && tier > 1) {
-      for (const side of [-1, 1]) {
+    // Elemental Meteor Evolution & Split Mechanics
+    if (meteorType === 'burning' && tier >= 2) {
+      this.applySplashDamage(x, y, 85, 22, meteor);
+    } else if (meteorType === 'frozen') {
+      this.runState.freezeTimer = Math.max(this.runState.freezeTimer, 1.2);
+    }
+
+    if (splitAllowed && tier > 1) {
+      const splitCount = meteorType === 'crystal' ? 3 : 2;
+      const evolvedType = meteorType === 'iron' ? 'stone' : meteorType;
+      for (let i = 0; i < splitCount; i += 1) {
+        const offset = splitCount === 3 ? (i - 1) : (i === 0 ? -1 : 1);
         this.spawnSystem.spawnMeteor({
-          x: x + side * 14,
+          x: x + offset * 14,
           y,
-          type: meteorType,
+          type: evolvedType,
           tier: tier - 1,
-          vx: side * (85 + Math.random() * 55),
+          vx: offset * (85 + Math.random() * 55),
           vy: 145 + Math.random() * 65
         });
       }

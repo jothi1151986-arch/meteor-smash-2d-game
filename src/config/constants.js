@@ -4,7 +4,7 @@ export const GAME_HEIGHT = 720;
 export const GAME_INFO = Object.freeze({
   title: 'METEOR SMASH',
   tagline: 'DESTROY THE METEORS. CONQUER THE GALAXY. BECOME THE LEGEND.',
-  version: '1.0.0'
+  version: '1.1.0'
 });
 
 export const COLORS = Object.freeze({

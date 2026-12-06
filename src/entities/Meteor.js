@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH } from '../config/constants.js';
 
 export const METEOR_TYPES = Object.freeze({
-  stone: { texture: 'meteor_stone', hpMul: 1.0, speedMul: 1.0, score: 40, coins: 4, isRare: false },
-  iron: { texture: 'meteor_iron', hpMul: 1.5, speedMul: 0.9, score: 65, coins: 7, isRare: false },
-  crystal: { texture: 'meteor_crystal', hpMul: 1.35, speedMul: 1.1, score: 85, coins: 10, isRare: false },
-  burning: { texture: 'meteor_burning', hpMul: 1.25, speedMul: 1.25, score: 95, coins: 9, isRare: false },
-  frozen: { texture: 'meteor_frozen', hpMul: 1.3, speedMul: 0.95, score: 90, coins: 9, isRare: false },
-  rare: { texture: 'meteor_rare', hpMul: 1.8, speedMul: 1.3, score: 220, coins: 25, isRare: true }
+  stone: { texture: 'meteor_stone', hpMul: 1.0, speedMul: 1.0, score: 40, coins: 4, isRare: false, trait: 'Standard' },
+  iron: { texture: 'meteor_iron', hpMul: 1.5, speedMul: 0.9, score: 65, coins: 7, isRare: false, trait: 'Splits into Stone Cores' },
+  crystal: { texture: 'meteor_crystal', hpMul: 1.35, speedMul: 1.1, score: 85, coins: 10, isRare: false, trait: '3-Way Crystal Fracture' },
+  burning: { texture: 'meteor_burning', hpMul: 1.25, speedMul: 1.25, score: 95, coins: 9, isRare: false, trait: 'Explosive Ember Blast' },
+  frozen: { texture: 'meteor_frozen', hpMul: 1.3, speedMul: 0.95, score: 90, coins: 9, isRare: false, trait: 'Cryo Shatter Chill' },
+  rare: { texture: 'meteor_rare', hpMul: 1.8, speedMul: 1.3, score: 220, coins: 25, isRare: true, trait: 'Guaranteed Gem & Power-Up' }
 });
 
 /**
