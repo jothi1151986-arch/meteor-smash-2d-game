@@ -83,19 +83,19 @@ export function getDailyMissionStatus(storage, date = new Date()) {
   };
 }
 
-export function recordDailyMissionProgress(storage, eventType, amount = 1) {
-  const status = ensureDailyMission(storage);
+export function recordDailyMissionProgress(storage, eventType, amount = 1, date = new Date()) {
+  const status = ensureDailyMission(storage, date);
   if (status.eventType !== eventType || status.claimed) {
     return status;
   }
   const s = storage.getState();
   s.dailyMission.progress = Math.min(status.target, (s.dailyMission.progress || 0) + amount);
   storage.save();
-  return getDailyMissionStatus(storage);
+  return getDailyMissionStatus(storage, date);
 }
 
-export function claimDailyMissionReward(storage) {
-  const status = ensureDailyMission(storage);
+export function claimDailyMissionReward(storage, date = new Date()) {
+  const status = ensureDailyMission(storage, date);
   if (!status.completed || status.claimed) {
     return { ok: false, status };
   }
@@ -104,5 +104,5 @@ export function claimDailyMissionReward(storage) {
   s.currencies.coins += status.rewardCoins;
   s.currencies.gems += status.rewardGems;
   storage.save();
-  return { ok: true, rewardCoins: status.rewardCoins, rewardGems: status.rewardGems, status: getDailyMissionStatus(storage) };
+  return { ok: true, rewardCoins: status.rewardCoins, rewardGems: status.rewardGems, status: getDailyMissionStatus(storage, date) };
 }

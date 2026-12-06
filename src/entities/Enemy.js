@@ -114,7 +114,10 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   takeDamage(amount) {
     this.hp -= amount;
-    this.setTintFill(COLORS.whiteHex);
+    this.setTint(COLORS.whiteHex);
+    if (Phaser.TintModes?.FILL !== undefined && typeof this.setTintMode === 'function') {
+      this.setTintMode(Phaser.TintModes.FILL);
+    }
     this.scene.time.delayedCall(55, () => {
       if (this.active) this.clearTint();
     });

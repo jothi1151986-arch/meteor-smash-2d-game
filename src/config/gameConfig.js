@@ -25,7 +25,10 @@ export function createGameConfig(scenes = []) {
       roundPixels: false
     },
     input: {
-      activePointers: 3
+      activePointers: 3,
+      keyboard: {
+        target: typeof window !== 'undefined' ? window : undefined
+      }
     },
     physics: {
       default: 'arcade',

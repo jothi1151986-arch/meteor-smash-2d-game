@@ -48,6 +48,9 @@ export class Meteor extends Phaser.Physics.Arcade.Sprite {
     const speed = (110 + Math.random() * 115) * spec.speedMul * (tier === 1 ? 1.2 : 1);
     const vx = options.vx !== undefined ? options.vx : (Math.random() - 0.5) * 90;
     const vy = options.vy !== undefined ? options.vy : speed;
+    this.initVx = vx;
+    this.initVy = vy;
+    this.velocityApplied = false;
     this.setVelocity(vx, vy);
   }
 
@@ -58,6 +61,10 @@ export class Meteor extends Phaser.Physics.Arcade.Sprite {
    */
   tick(dt, frozen = false) {
     if (!this.active) return;
+    if (!this.velocityApplied && this.body) {
+      this.setVelocity(this.initVx, this.initVy);
+      this.velocityApplied = true;
+    }
     const mul = frozen ? 0.2 : 1;
     this.angle += this.spinSpeed * mul * dt;
     if (this.y > this.scene.scale.height + 90 || this.x < -120 || this.x > this.scene.scale.width + 120) {
@@ -72,7 +79,10 @@ export class Meteor extends Phaser.Physics.Arcade.Sprite {
    */
   takeDamage(amount) {
     this.hp -= amount;
-    this.setTintFill(COLORS.whiteHex);
+    this.setTint(COLORS.whiteHex);
+    if (Phaser.TintModes?.FILL !== undefined && typeof this.setTintMode === 'function') {
+      this.setTintMode(Phaser.TintModes.FILL);
+    }
     this.scene.time.delayedCall(55, () => {
       if (this.active) this.clearTint();
     });
